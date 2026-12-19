@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 - Browser landing page shows the circled UGO logo and "Aula studio UGO App", with install steps for the detected platform (iOS 26 Safari menu, older iOS, Android Chrome) and both lists on desktop.
 - On iPhone, notification controls appear only once the app is installed, since iOS allows push only for Home Screen web apps.
 
+### Fixed
+
+- Live status stuck on loading on iOS before 15.4 and on non-HTTPS origins, where `crypto.randomUUID` is missing.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added
