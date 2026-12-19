@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - Browser landing page shows the circled UGO logo and "Aula studio UGO App", with install steps for the detected platform (iOS 26 Safari menu, older iOS, Android Chrome) and both lists on desktop.
+- In a browser tab the app shows only the logo and install steps; status, calendar and volunteer pages are available in the installed app. Scanning the room QR still checks in from the browser.
 - On iPhone, notification controls appear only once the app is installed, since iOS allows push only for Home Screen web apps.
 
 ### Fixed

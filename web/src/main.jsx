@@ -36,6 +36,19 @@ function useMe() {
   return [me, reload]
 }
 
+// In a browser tab only the install page is shown; the app itself lives in the installed PWA.
+// Exception: the room QR opens the browser (iOS never hands links to the PWA), so check-in works there.
+const fromQr = new URLSearchParams(location.search).has('checkin')
+
+function Browser() {
+  return <main><Landing />{fromQr && <QrCheckin />}</main>
+}
+
+function QrCheckin() {
+  const status = useStatus()
+  return <><Status s={status} />{status && <Attend s={status} />}</>
+}
+
 function App() {
   const [path, setPath] = useState(location.pathname)
   const status = useStatus()
@@ -67,7 +80,6 @@ function Home({ status, me }) {
   return (
     <>
       {err === 'not_volunteer' && <p class="msg error">{t.vol.notVolunteer}</p>}
-      {!standalone && <Landing />}
       <Status s={status} />
       {status && <Attend s={status} />}
       <Notifications me={me} />
@@ -204,4 +216,4 @@ function Notifications({ me }) {
   )
 }
 
-render(<App />, document.getElementById('app'))
+render(standalone ? <App /> : <Browser />, document.getElementById('app'))
