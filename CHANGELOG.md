@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+### Added
+
+- "Scansiona QR" in the installed app: scans the room QR with the camera and checks in without leaving the app (needed on iPhone, where scanned links always open Safari).
+- "Apri nell'app" on the browser page when Chrome on Android detects the installed app.
+- After the iPhone install steps, a hint to open the app from its icon and check in with "Scansiona QR".
+
 ### Changed
 
 - The room QR downloads as a 2000×2000 PNG (via the share sheet where available) instead of SVG.
@@ -36,6 +44,7 @@ All notable changes to this project are documented here. The format follows
 - Installable PWA with install instructions for iOS and Android.
 - Container image published to `ghcr.io/ugoforlimpopoli/app`.
 
-[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ugoforlimpopoli/app/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ugoforlimpopoli/app/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ugoforlimpopoli/app/releases/tag/v0.1.0
