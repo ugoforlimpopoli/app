@@ -15,6 +15,8 @@ if (location.pathname === '/checkin') {
 }
 
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const isAndroid = /Android/.test(navigator.userAgent)
+const iosNotSafari = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent)
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
 
 function useStatus() {
@@ -65,9 +67,9 @@ function Home({ status, me }) {
   return (
     <>
       {err === 'not_volunteer' && <p class="msg error">{t.vol.notVolunteer}</p>}
+      {!standalone && <Landing />}
       <Status s={status} />
       {status && <Attend s={status} />}
-      {!standalone && <Install />}
       <Notifications me={me} />
     </>
   )
@@ -118,6 +120,16 @@ function Attend({ s }) {
   )
 }
 
+function Landing() {
+  return (
+    <div class="hero">
+      <img src="/ugo-logo.png" alt="UGO – Unione Giovani Organizzati" />
+      <h1>{t.landing}</h1>
+      <Install />
+    </div>
+  )
+}
+
 function Install() {
   const [prompt, setPrompt] = useState(null)
   useEffect(() => {
@@ -125,12 +137,19 @@ function Install() {
     addEventListener('beforeinstallprompt', f)
     return () => removeEventListener('beforeinstallprompt', f)
   }, [])
-  const steps = isIOS ? t.install.ios : t.install.android
+  const list = (steps) => <ol>{steps.map((s) => <li>{s}</li>)}</ol>
   return (
-    <section>
+    <section class="install">
       <h2>{t.install.title}</h2>
-      {prompt ? <button class="primary" onClick={() => prompt.prompt()}>{t.install.button}</button>
-        : <ol>{steps.map((s) => <li>{s}</li>)}</ol>}
+      <p class="hint">{t.install.why}</p>
+      {prompt && <button class="primary" onClick={() => prompt.prompt()}>{t.install.button}</button>}
+      {isIOS ? <>{iosNotSafari && <p class="msg">{t.install.iosOtherBrowser}</p>}{list(t.install.ios)}</>
+        : isAndroid ? list(t.install.android)
+        : <>
+            <p>{t.install.desktop} <strong>{location.host}</strong></p>
+            <h3>{t.install.iosLabel}</h3>{list(t.install.ios)}
+            <h3>{t.install.androidLabel}</h3>{list(t.install.android)}
+          </>}
     </section>
   )
 }
@@ -148,6 +167,7 @@ function Notifications({ me }) {
   useEffect(() => {
     if (supported) navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then(setSub)
   }, [])
+  if (isIOS && !standalone) return <section><h2>{t.notif.title}</h2><p class="hint">{t.notif.iosInstallFirst}</p></section>
   if (!supported) return <section><h2>{t.notif.title}</h2><p class="hint">{isIOS && !standalone ? t.notif.iosInstallFirst : t.notif.unsupported}</p></section>
 
   const save = async (s, p = prefs) => {
