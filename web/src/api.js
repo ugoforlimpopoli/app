@@ -10,12 +10,15 @@ export async function api(path, opts = {}) {
   return data
 }
 
+// crypto.randomUUID needs a secure context and iOS 15.4+; getRandomValues works everywhere
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+
 export function deviceId() {
   try {
     let id = localStorage.getItem('device')
-    if (!id) localStorage.setItem('device', (id = crypto.randomUUID()))
+    if (!id) localStorage.setItem('device', (id = newId()))
     return id
-  } catch { return (window.__device ||= crypto.randomUUID()) }
+  } catch { return (window.__device ||= newId()) }
 }
 
 export const store = {
