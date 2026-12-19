@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Italian UI; all user-facing strings live in one file (web/src/t). Timezone Europe/Rome.
+  Italian UI; all user-facing strings live in one file (web/src/strings.js). Timezone Europe/Rome.
   Single Rust binary serves the PWA and the JSON API; SQLite storage; migrations in migrations/.
   SPEC.md is the original product spec; port its sections into openspec/specs/ as they are touched.
 
