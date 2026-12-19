@@ -9,6 +9,12 @@ export const t = {
   noNext: 'Nessun turno in programma',
   arrive: 'Sono arrivato/a', leave: 'Me ne vado',
   scanQr: "Per segnare la tua presenza inquadra il QR code esposto in aula.",
+  scan: {
+    button: 'Scansiona QR',
+    aim: 'Inquadra il QR code esposto in aula',
+    wrongQr: 'Questo non è il QR code dell\'aula UGO.',
+    noCamera: 'Impossibile usare la fotocamera: consenti l\'accesso nelle impostazioni.',
+  },
   checkinOk: 'Presenza registrata!',
   closedNoCheckin: "L'aula è chiusa: puoi segnare la presenza solo quando c'è un volontario.",
   badCode: 'Codice aula non valido: inquadra di nuovo il QR code.',
@@ -23,6 +29,8 @@ export const t = {
       'Lascia attivo "Apri come app web" e tocca "Aggiungi"',
       "Apri l'app dall'icona UGO nella schermata Home e attiva le notifiche",
     ],
+    iosAfter: "Fatto? Chiudi Safari e apri l'app dall'icona UGO. Per segnare la presenza usa «Scansiona QR» dentro l'app.",
+    openApp: "Apri nell'app",
     iosOtherBrowser: 'Su iPhone usa Safari: copia il link e aprilo lì.',
     android: [
       'Apri questa pagina con Chrome',

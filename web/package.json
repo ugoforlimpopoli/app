@@ -8,6 +8,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "preact": "^11.3.0"
   },
   "devDependencies": {

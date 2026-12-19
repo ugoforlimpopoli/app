@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { api, deviceId, store, hm, day } from './api.js'
 import { t } from './strings.js'
 import { Calendar, Volunteer } from './pages.jsx'
+import { Scanner } from './scanner.jsx'
 import './style.css'
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
@@ -107,8 +108,9 @@ function Status({ s }) {
 
 function Attend({ s }) {
   const [msg, setMsg] = useState(null)
+  const [scanning, setScanning] = useState(false)
   const code = store.get('code')
-  const send = async (here) => {
+  const send = async (here, code = store.get('code')) => {
     try {
       await api('/api/presence', { method: 'POST', body: { device: deviceId(), code, here } })
       setMsg(here ? t.checkinOk : null)
@@ -125,9 +127,14 @@ function Attend({ s }) {
   return (
     <section>
       {s.me_here ? <button onClick={() => send(false)}>{t.leave}</button>
-        : code ? <button class="primary" disabled={!s.open} onClick={() => send(true)}>{t.arrive}</button>
-        : <p class="hint">{t.scanQr}</p>}
+        : <>
+            {code && <button class="primary" disabled={!s.open} onClick={() => send(true)}>{t.arrive}</button>}
+            {standalone ? <button class={code ? '' : 'primary'} disabled={!s.open} onClick={() => setScanning(true)}>{t.scan.button}</button>
+              : !code && <p class="hint">{t.scanQr}</p>}
+            {!s.open && <p class="hint">{t.closedNoCheckin}</p>}
+          </>}
       {msg && <p class="msg">{msg}</p>}
+      {scanning && <Scanner onClose={() => setScanning(false)} onCode={(k) => { setScanning(false); store.set('code', k); send(true, k) }} />}
     </section>
   )
 }
@@ -137,9 +144,22 @@ function Landing() {
     <div class="hero">
       <img src="/ugo-logo.png" alt="UGO – Unione Giovani Organizzati" />
       <h1>{t.landing}</h1>
+      <OpenInApp />
       <Install />
     </div>
   )
+}
+
+// Chrome on Android reports the installed PWA (manifest related_applications); an intent link opens it.
+// shortcut: untested which Android launchers prefer the WebAPK over Chrome for this intent; fall back to the icon hint.
+function OpenInApp() {
+  const [installed, setInstalled] = useState(false)
+  useEffect(() => {
+    navigator.getInstalledRelatedApps?.().then((apps) => setInstalled(apps.length > 0)).catch(() => {})
+  }, [])
+  if (!installed) return null
+  const href = `intent://${location.host}/${location.search}#Intent;scheme=https;end`
+  return <section><a class="button primary" href={href}>{t.install.openApp}</a></section>
 }
 
 function Install() {
@@ -155,7 +175,7 @@ function Install() {
       <h2>{t.install.title}</h2>
       <p class="hint">{t.install.why}</p>
       {prompt && <button class="primary" onClick={() => prompt.prompt()}>{t.install.button}</button>}
-      {isIOS ? <>{iosNotSafari && <p class="msg">{t.install.iosOtherBrowser}</p>}{list(t.install.ios)}</>
+      {isIOS ? <>{iosNotSafari && <p class="msg">{t.install.iosOtherBrowser}</p>}{list(t.install.ios)}<p class="msg">{t.install.iosAfter}</p></>
         : isAndroid ? list(t.install.android)
         : <>
             <p>{t.install.desktop} <strong>{location.host}</strong></p>
