@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The room QR downloads as a 2000×2000 PNG (via the share sheet where available) instead of SVG.
+
 ## [0.2.0] - 2026-12-19
 
 ### Changed

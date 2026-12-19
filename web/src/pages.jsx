@@ -65,6 +65,26 @@ export function Calendar({ me }) {
   )
 }
 
+// Rasterize the server's SVG at print size; share sheet where available (iOS PWA can't save <a download> files)
+async function downloadQrPng() {
+  const svg = await (await fetch('/api/room/qr.svg')).blob()
+  const img = new Image()
+  img.src = URL.createObjectURL(svg)
+  await img.decode()
+  const size = 2000, c = document.createElement('canvas')
+  c.width = c.height = size
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size)
+  ctx.drawImage(img, 0, 0, size, size)
+  URL.revokeObjectURL(img.src)
+  const png = await new Promise((r) => c.toBlob(r, 'image/png'))
+  const file = new File([png], 'aula-ugo-qr.png', { type: 'image/png' })
+  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] })
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name })
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+
 export function Volunteer({ me, reloadMe, status }) {
   const [name, setName] = useState('')
   const [askUntil, setAskUntil] = useState(false)
@@ -117,7 +137,7 @@ export function Volunteer({ me, reloadMe, status }) {
           <h2>{t.vol.room}</h2>
           <img class="qr" src={`/api/room/qr.svg?u=${encodeURIComponent(room.url)}`} alt={room.url} />
           <div class="row">
-            <a class="button" href="/api/room/qr.svg" download>{t.vol.download}</a>
+            <button onClick={() => downloadQrPng().catch(() => setMsg(t.error))}>{t.vol.download}</button>
             <button class="danger" onClick={rotate}>{t.vol.rotate}</button>
           </div>
         </section>

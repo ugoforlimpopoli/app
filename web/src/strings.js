@@ -48,7 +48,7 @@ export const t = {
     login: 'Accedi come volontario', logout: 'Esci', name: 'Nome visualizzato', saveName: 'Salva',
     checkin: 'Apro io (check-in)', checkout: 'Chiudo / me ne vado', untilQ: 'Fino a che ora resti?', confirm: 'Conferma',
     here: 'Sei segnato/a in aula.',
-    room: 'QR code aula', download: 'Scarica QR per la stampa', rotate: 'Genera nuovo codice',
+    room: 'QR code aula', download: 'Scarica QR (PNG) per la stampa', rotate: 'Genera nuovo codice',
     rotateConfirm: 'Il vecchio QR smetterà di funzionare. Continuare?',
     notVolunteer: 'Il tuo account non è nel gruppo volontari.',
   },
