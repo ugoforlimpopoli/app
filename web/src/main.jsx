@@ -1,0 +1,187 @@
+import { render } from 'preact'
+import { useEffect, useState } from 'preact/hooks'
+import { api, deviceId, store, hm, day } from './api.js'
+import { t } from './strings.js'
+import { Calendar, Volunteer } from './pages.jsx'
+import './style.css'
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
+
+// QR landing: remember the room code, then behave like home
+if (location.pathname === '/checkin') {
+  const k = new URLSearchParams(location.search).get('k')
+  if (k) store.set('code', k)
+  history.replaceState(null, '', '/?checkin=1')
+}
+
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+
+function useStatus() {
+  const [s, setS] = useState(null)
+  useEffect(() => {
+    const es = new EventSource(`/api/events?device=${deviceId()}`)
+    es.onmessage = (e) => setS(JSON.parse(e.data))
+    return () => es.close()
+  }, [])
+  return s
+}
+
+function useMe() {
+  const [me, setMe] = useState(undefined)
+  const reload = () => api('/api/me').then(setMe).catch(() => setMe(null))
+  useEffect(() => { reload() }, [])
+  return [me, reload]
+}
+
+function App() {
+  const [path, setPath] = useState(location.pathname)
+  const status = useStatus()
+  const [me, reloadMe] = useMe()
+  useEffect(() => {
+    const f = () => setPath(location.pathname)
+    addEventListener('popstate', f)
+    return () => removeEventListener('popstate', f)
+  }, [])
+  const go = (p) => (e) => { e.preventDefault(); history.pushState(null, '', p); setPath(p) }
+  const tabs = [['/', t.nav.home], ['/calendario', t.nav.cal], ['/volontari', t.nav.vol]]
+  return (
+    <>
+      <header><img src="/android-chrome-192x192.png" alt="" /><h1>{t.title}</h1></header>
+      <main>
+        {path === '/calendario' ? <Calendar me={me} />
+          : path === '/volontari' ? <Volunteer me={me} reloadMe={reloadMe} status={status} />
+          : <Home status={status} me={me} />}
+      </main>
+      <nav>
+        {tabs.map(([p, label]) => <a href={p} class={path === p ? 'active' : ''} onClick={go(p)}>{label}</a>)}
+      </nav>
+    </>
+  )
+}
+
+function Home({ status, me }) {
+  const err = new URLSearchParams(location.search).get('error')
+  return (
+    <>
+      {err === 'not_volunteer' && <p class="msg error">{t.vol.notVolunteer}</p>}
+      <Status s={status} />
+      {status && <Attend s={status} />}
+      {!standalone && <Install />}
+      <Notifications me={me} />
+    </>
+  )
+}
+
+function Status({ s }) {
+  if (!s) return <section class="status">…</section>
+  return (
+    <section class={`status ${s.open ? 'is-open' : 'is-closed'}`}>
+      <div class="badge">{s.open ? t.open : t.closed}</div>
+      {s.open ? (
+        <>
+          <p>{t.since} {hm(s.since)}{s.until && <> · {t.until} {hm(s.until)}</>}</p>
+          <p class="big">{s.present} {t.present}</p>
+          <p>{t.volunteers}: {s.volunteers.join(', ')}</p>
+        </>
+      ) : (
+        <p>{s.next ? <>{t.next}: {day(s.next.start)}, {hm(s.next.start)}–{hm(s.next.end)}</> : t.noNext}</p>
+      )}
+    </section>
+  )
+}
+
+function Attend({ s }) {
+  const [msg, setMsg] = useState(null)
+  const code = store.get('code')
+  const send = async (here) => {
+    try {
+      await api('/api/presence', { method: 'POST', body: { device: deviceId(), code, here } })
+      setMsg(here ? t.checkinOk : null)
+    } catch (e) {
+      setMsg(e.code === 'closed' ? t.closedNoCheckin : e.code === 'bad_code' ? t.badCode : t.error)
+    }
+  }
+  // arriving through the QR code checks you in straight away
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('checkin') && !s.me_here && s.open) send(true)
+    history.replaceState(null, '', location.pathname)
+  }, [])
+  if (s.volunteer_here) return null
+  return (
+    <section>
+      {s.me_here ? <button onClick={() => send(false)}>{t.leave}</button>
+        : code ? <button class="primary" disabled={!s.open} onClick={() => send(true)}>{t.arrive}</button>
+        : <p class="hint">{t.scanQr}</p>}
+      {msg && <p class="msg">{msg}</p>}
+    </section>
+  )
+}
+
+function Install() {
+  const [prompt, setPrompt] = useState(null)
+  useEffect(() => {
+    const f = (e) => { e.preventDefault(); setPrompt(e) }
+    addEventListener('beforeinstallprompt', f)
+    return () => removeEventListener('beforeinstallprompt', f)
+  }, [])
+  const steps = isIOS ? t.install.ios : t.install.android
+  return (
+    <section>
+      <h2>{t.install.title}</h2>
+      {prompt ? <button class="primary" onClick={() => prompt.prompt()}>{t.install.button}</button>
+        : <ol>{steps.map((s) => <li>{s}</li>)}</ol>}
+    </section>
+  )
+}
+
+function urlB64ToBytes(b64) {
+  const s = atob((b64 + '='.repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'))
+  return Uint8Array.from(s, (c) => c.charCodeAt(0))
+}
+
+function Notifications({ me }) {
+  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+  const [sub, setSub] = useState(null)
+  const [prefs, setPrefs] = useState(() => JSON.parse(store.get('prefs') || '{"opened":true,"closed":true,"reminder":true}'))
+  const [msg, setMsg] = useState(null)
+  useEffect(() => {
+    if (supported) navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then(setSub)
+  }, [])
+  if (!supported) return <section><h2>{t.notif.title}</h2><p class="hint">{isIOS && !standalone ? t.notif.iosInstallFirst : t.notif.unsupported}</p></section>
+
+  const save = async (s, p = prefs) => {
+    await api('/api/push', { method: 'POST', body: { ...s.toJSON(), ...p } })
+    store.set('prefs', JSON.stringify(p))
+  }
+  const enable = async () => {
+    try {
+      if ((await Notification.requestPermission()) !== 'granted') return setMsg(t.notif.denied)
+      const { key } = await api('/api/push/key')
+      const reg = await navigator.serviceWorker.ready
+      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToBytes(key) })
+      await save(s)
+      setSub(s); setMsg(t.notif.on)
+    } catch { setMsg(t.error) }
+  }
+  const disable = async () => {
+    await api('/api/push', { method: 'DELETE', body: { endpoint: sub.endpoint } }).catch(() => {})
+    await sub.unsubscribe(); setSub(null); setMsg(null)
+  }
+  const toggle = (k) => (e) => {
+    const p = { ...prefs, [k]: e.target.checked }
+    setPrefs(p)
+    if (sub) save(sub, p).catch(() => setMsg(t.error))
+  }
+  const kinds = me ? ['opened', 'closed', 'reminder'] : ['opened', 'closed']
+  return (
+    <section>
+      <h2>{t.notif.title}</h2>
+      {kinds.map((k) => <label class="check"><input type="checkbox" checked={prefs[k]} onChange={toggle(k)} /> {t.notif[k]}</label>)}
+      {sub ? <button onClick={disable}>{t.notif.disable}</button> : <button class="primary" onClick={enable}>{t.notif.enable}</button>}
+      {msg && <p class="msg">{msg}</p>}
+    </section>
+  )
+}
+
+render(<App />, document.getElementById('app'))

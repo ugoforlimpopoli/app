@@ -1,0 +1,14 @@
+{
+  "name": "Aula UGO",
+  "short_name": "Aula UGO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#00a2e7",
+  "background_color": "#ffffff",
+  "lang": "it",
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
