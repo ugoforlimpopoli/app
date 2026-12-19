@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-19
+
+### Added
+
+- Shift calendar: volunteers sign up for 15-minute-aligned time ranges; everyone can read it.
+- Live opening status over Server-Sent Events: open since, expected closing, people present, volunteers.
+- Attendee check-in/out through the room QR code; volunteer check-in asks "until when?" when no shift exists and shortens the shift on early check-out.
+- Room closes when the last volunteer leaves; everyone is checked out at midnight (Europe/Rome).
+- Volunteer login through Authentik, limited to the `UGO #Volunteers` group, with an editable display name.
+- Printable QR code download and room code rotation.
+- Web Push notifications: room opened, room closed, and a 20:00 "no volunteer tomorrow" reminder for volunteers.
+- Installable PWA with install instructions for iOS and Android.
+- Container image published to `ghcr.io/ugoforlimpopoli/app`.
+
+[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ugoforlimpopoli/app/releases/tag/v0.1.0
