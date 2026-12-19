@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "gitnexus": {
+      "command": "nix",
+      "args": [
+        "develop",
+        "--command",
+        "gitnexus",
+        "mcp"
+      ]
+    }
+  }
+}
