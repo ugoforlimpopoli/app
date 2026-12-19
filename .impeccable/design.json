@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T23:07:55.251270+00:00",
+  "title": "Design System: Aula UGO",
+  "extensions": {
+    "colorMeta": {
+      "ugo-red": {
+        "role": "primary",
+        "displayName": "UGO Red",
+        "canonical": "#b14a50",
+        "tonalRamp": [
+          "oklch(15% 0.040 18)",
+          "oklch(25% 0.070 18)",
+          "oklch(35% 0.100 18)",
+          "oklch(45% 0.120 18)",
+          "oklch(55% 0.120 18)",
+          "oklch(70% 0.090 18)",
+          "oklch(85% 0.050 18)",
+          "oklch(95% 0.020 18)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#080707",
+        "tonalRamp": [
+          "oklch(15% 0.040 20)",
+          "oklch(25% 0.070 20)",
+          "oklch(35% 0.100 20)",
+          "oklch(45% 0.120 20)",
+          "oklch(55% 0.120 20)",
+          "oklch(70% 0.090 20)",
+          "oklch(85% 0.050 20)",
+          "oklch(95% 0.020 20)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fbfafa",
+        "tonalRamp": [
+          "oklch(15% 0.040 20)",
+          "oklch(25% 0.070 20)",
+          "oklch(35% 0.100 20)",
+          "oklch(45% 0.120 20)",
+          "oklch(55% 0.120 20)",
+          "oklch(70% 0.090 20)",
+          "oklch(85% 0.050 20)",
+          "oklch(95% 0.020 20)"
+        ]
+      },
+      "open-green": {
+        "role": "status",
+        "displayName": "Open Green",
+        "canonical": "#1a8f4a",
+        "tonalRamp": [
+          "oklch(15% 0.040 150)",
+          "oklch(25% 0.070 150)",
+          "oklch(35% 0.100 150)",
+          "oklch(45% 0.120 150)",
+          "oklch(55% 0.120 150)",
+          "oklch(70% 0.090 150)",
+          "oklch(85% 0.050 150)",
+          "oklch(95% 0.020 150)"
+        ]
+      },
+      "closed-red": {
+        "role": "status",
+        "displayName": "Closed Red",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "oklch(15% 0.040 28)",
+          "oklch(25% 0.070 28)",
+          "oklch(35% 0.100 28)",
+          "oklch(45% 0.120 28)",
+          "oklch(55% 0.120 28)",
+          "oklch(70% 0.090 28)",
+          "oklch(85% 0.050 28)",
+          "oklch(95% 0.020 28)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Open/closed pill only."
+      },
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Landing title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tabs, small buttons, messages."
+      }
+    },
+    "shadows": [
+      {
+        "name": "logo",
+        "value": "0 2px 12px rgb(0 0 0 / .15)",
+        "purpose": "Round logo on the landing page only."
+      }
+    ],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Entra</button>",
+      "css": ".ds-btn{font:16px/1.45 system-ui,sans-serif;padding:.65rem 1rem;border-radius:10px;border:1px solid #d0d7de;background:#fbfafa;color:#1b1b1f;cursor:pointer}.ds-btn-primary{background:#b14a50;border-color:#b14a50;color:#fbfafa}.ds-btn:hover{filter:brightness(.95)}.ds-btn:focus-visible{outline:2px solid #080707;outline-offset:2px}.ds-btn:active{filter:brightness(.9)}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Secondary action.",
+      "html": "<button class=\"ds-btn\">Annulla</button>",
+      "css": ".ds-btn{font:16px/1.45 system-ui,sans-serif;padding:.65rem 1rem;border-radius:10px;border:1px solid #d0d7de;background:#fbfafa;color:#1b1b1f;cursor:pointer}.ds-btn:hover{filter:brightness(.95)}.ds-btn:focus-visible{outline:2px solid #080707;outline-offset:2px}.ds-btn:active{filter:brightness(.9)}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "custom",
+      "refersTo": "status-badge-open",
+      "description": "The door sign.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-badge\">Aperta</span><div class=\"ds-big\">12 presenti</div><div class=\"ds-hint\">Volontari: Anna, Luca · fino alle 19:00</div></div>",
+      "css": ".ds-status{text-align:center;font:16px/1.45 system-ui,sans-serif;background:#f4f6f8;border-radius:12px;padding:1rem}.ds-badge{display:inline-block;font-size:1.6rem;font-weight:700;padding:.2rem 1rem;border-radius:999px;color:#fbfafa;background:#1a8f4a}.ds-big{font-size:1.4rem;font-weight:700;margin:.4rem 0}.ds-hint{color:#666}"
+    },
+    {
+      "name": "Shift",
+      "kind": "card",
+      "refersTo": "shift",
+      "description": "A volunteer shift row.",
+      "html": "<div class=\"ds-shift\">15:00–19:00 · Anna</div>",
+      "css": ".ds-shift{font:16px/1.45 system-ui,sans-serif;padding:.4rem .6rem;border-left:4px solid #b14a50;background:#fbfafa;border-radius:6px}"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "refersTo": "button-primary",
+      "description": "App bar.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-logo\"></span><h1>Aula UGO</h1></header>",
+      "css": ".ds-header{display:flex;align-items:center;gap:.6rem;padding:.6rem 16px;background:#b14a50;color:#fbfafa;font:16px system-ui,sans-serif}.ds-header h1{font-size:1.2rem;margin:0}.ds-logo{width:32px;height:32px;border-radius:50%;background:#fbfafa}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Door Sign",
+    "overview": "Aula UGO behaves like the *Aperto / Chiuso* sign hanging on the study room door. A student opening the app on the street gets the answer before anything else: open or closed, how many inside, until when. Everything else (calendar, check-in, notifications, the volunteer tools) sits below that sign, quieter and in order.\n\nThe look is the logo's: brick red and ink on warm white, hand-made rather than corporate. It is a volunteer association's tool, informal and warm, never a university portal. Surfaces are flat and tonal; nothing floats.",
+    "keyCharacteristics": [
+      "One dominant status answer per screen, readable at arm's length.",
+      "Logo palette only: UGO red, ink, paper. Green and red status colours are reserved for open/closed.",
+      "Flat, tonal cards on a plain background; no shadows except the round logo on the landing page.",
+      "System font, compact phone-first column, bottom tab bar within thumb reach."
+    ],
+    "rules": [
+      {
+        "name": "The Logo Palette Rule",
+        "body": "Brand colour is UGO red and ink, nothing else. No blue, no magenta.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sign Colour Rule",
+        "body": "Green and closed-red mean only \"open\" and \"closed\". Closed red sits right next to UGO red, so the closed badge always carries its word (\"Chiusa\"), never colour alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Door Rule",
+        "body": "No card shadows, no gradients, no glass.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put the open/closed answer first on any screen where it applies.",
+      "**Do** take every brand colour from the logo: UGO red #b14a50, ink #080707, paper #fbfafa.",
+      "**Do** pair every status colour with its word.",
+      "**Do** keep layouts flat and tonal."
+    ],
+    "donts": [
+      "**Don't** bring back blue #00a2e7 or magenta #ca1a70.",
+      "**Don't** make it look like an institutional or university portal: no grey density, no bureaucratic forms.",
+      "**Don't** add heavy shadows, layered cards or skeuomorphic effects.",
+      "**Don't** use green or closed-red for anything other than the room's state."
+    ]
+  }
+}
