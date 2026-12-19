@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
 ### Changed
 
 - Browser landing page shows the circled UGO logo and "Aula studio UGO App", with install steps for the detected platform (iOS 26 Safari menu, older iOS, Android Chrome) and both lists on desktop.
@@ -30,5 +32,6 @@ All notable changes to this project are documented here. The format follows
 - Installable PWA with install instructions for iOS and Android.
 - Container image published to `ghcr.io/ugoforlimpopoli/app`.
 
-[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ugoforlimpopoli/app/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ugoforlimpopoli/app/releases/tag/v0.1.0
