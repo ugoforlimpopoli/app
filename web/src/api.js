@@ -36,3 +36,5 @@ export function atTime(base, hhmm) {
   return Math.floor(d.getTime() / 1000)
 }
 export const slots = Array.from({ length: 96 }, (_, i) => `${String(i >> 2).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`)
+export const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x }
+export const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }

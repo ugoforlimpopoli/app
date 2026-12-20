@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T23:07:55.251270+00:00",
+  "generatedAt": "2026-12-20T00:29:52.551157+00:00",
   "title": "Design System: Aula UGO",
   "extensions": {
     "colorMeta": {
@@ -9,14 +9,29 @@
         "displayName": "UGO Red",
         "canonical": "#b14a50",
         "tonalRamp": [
-          "oklch(15% 0.040 18)",
-          "oklch(25% 0.070 18)",
-          "oklch(35% 0.100 18)",
+          "oklch(15% 0.042 18)",
+          "oklch(25% 0.072 18)",
+          "oklch(35% 0.102 18)",
           "oklch(45% 0.120 18)",
           "oklch(55% 0.120 18)",
           "oklch(70% 0.090 18)",
-          "oklch(85% 0.050 18)",
-          "oklch(95% 0.020 18)"
+          "oklch(85% 0.048 18)",
+          "oklch(95% 0.018 18)"
+        ]
+      },
+      "ugo-text": {
+        "role": "primary",
+        "displayName": "UGO Red Text",
+        "canonical": "#a23f45",
+        "tonalRamp": [
+          "oklch(15% 0.042 18)",
+          "oklch(25% 0.072 18)",
+          "oklch(35% 0.102 18)",
+          "oklch(45% 0.120 18)",
+          "oklch(55% 0.120 18)",
+          "oklch(70% 0.090 18)",
+          "oklch(85% 0.048 18)",
+          "oklch(95% 0.018 18)"
         ]
       },
       "ink": {
@@ -24,14 +39,14 @@
         "displayName": "Ink",
         "canonical": "#080707",
         "tonalRamp": [
-          "oklch(15% 0.040 20)",
-          "oklch(25% 0.070 20)",
-          "oklch(35% 0.100 20)",
-          "oklch(45% 0.120 20)",
-          "oklch(55% 0.120 20)",
-          "oklch(70% 0.090 20)",
-          "oklch(85% 0.050 20)",
-          "oklch(95% 0.020 20)"
+          "oklch(15% 0.007 20)",
+          "oklch(25% 0.012 20)",
+          "oklch(35% 0.017 20)",
+          "oklch(45% 0.020 20)",
+          "oklch(55% 0.020 20)",
+          "oklch(70% 0.015 20)",
+          "oklch(85% 0.008 20)",
+          "oklch(95% 0.003 20)"
         ]
       },
       "paper": {
@@ -39,14 +54,29 @@
         "displayName": "Paper",
         "canonical": "#fbfafa",
         "tonalRamp": [
-          "oklch(15% 0.040 20)",
-          "oklch(25% 0.070 20)",
-          "oklch(35% 0.100 20)",
-          "oklch(45% 0.120 20)",
-          "oklch(55% 0.120 20)",
-          "oklch(70% 0.090 20)",
-          "oklch(85% 0.050 20)",
-          "oklch(95% 0.020 20)"
+          "oklch(15% 0.007 20)",
+          "oklch(25% 0.012 20)",
+          "oklch(35% 0.017 20)",
+          "oklch(45% 0.020 20)",
+          "oklch(55% 0.020 20)",
+          "oklch(70% 0.015 20)",
+          "oklch(85% 0.008 20)",
+          "oklch(95% 0.003 20)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 20)",
+          "oklch(25% 0.000 20)",
+          "oklch(35% 0.000 20)",
+          "oklch(45% 0.000 20)",
+          "oklch(55% 0.000 20)",
+          "oklch(70% 0.000 20)",
+          "oklch(85% 0.000 20)",
+          "oklch(95% 0.000 20)"
         ]
       },
       "open-green": {
@@ -54,14 +84,14 @@
         "displayName": "Open Green",
         "canonical": "#1a8f4a",
         "tonalRamp": [
-          "oklch(15% 0.040 150)",
-          "oklch(25% 0.070 150)",
-          "oklch(35% 0.100 150)",
+          "oklch(15% 0.042 150)",
+          "oklch(25% 0.072 150)",
+          "oklch(35% 0.102 150)",
           "oklch(45% 0.120 150)",
           "oklch(55% 0.120 150)",
           "oklch(70% 0.090 150)",
-          "oklch(85% 0.050 150)",
-          "oklch(95% 0.020 150)"
+          "oklch(85% 0.048 150)",
+          "oklch(95% 0.018 150)"
         ]
       },
       "closed-red": {
@@ -69,99 +99,389 @@
         "displayName": "Closed Red",
         "canonical": "#b3261e",
         "tonalRamp": [
-          "oklch(15% 0.040 28)",
-          "oklch(25% 0.070 28)",
-          "oklch(35% 0.100 28)",
+          "oklch(15% 0.042 28)",
+          "oklch(25% 0.072 28)",
+          "oklch(35% 0.102 28)",
           "oklch(45% 0.120 28)",
           "oklch(55% 0.120 28)",
           "oklch(70% 0.090 28)",
-          "oklch(85% 0.050 28)",
-          "oklch(95% 0.020 28)"
+          "oklch(85% 0.048 28)",
+          "oklch(95% 0.018 28)"
+        ]
+      },
+      "open-on-ink": {
+        "role": "status",
+        "displayName": "Open on Ink",
+        "canonical": "#4fd18a",
+        "tonalRamp": [
+          "oklch(15% 0.042 150)",
+          "oklch(25% 0.072 150)",
+          "oklch(35% 0.102 150)",
+          "oklch(45% 0.120 150)",
+          "oklch(55% 0.120 150)",
+          "oklch(70% 0.090 150)",
+          "oklch(85% 0.048 150)",
+          "oklch(95% 0.018 150)"
+        ]
+      },
+      "closed-on-ink": {
+        "role": "status",
+        "displayName": "Closed on Ink",
+        "canonical": "#ff7a70",
+        "tonalRamp": [
+          "oklch(15% 0.042 28)",
+          "oklch(25% 0.072 28)",
+          "oklch(35% 0.102 28)",
+          "oklch(45% 0.120 28)",
+          "oklch(55% 0.120 28)",
+          "oklch(70% 0.090 28)",
+          "oklch(85% 0.048 28)",
+          "oklch(95% 0.018 28)"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Fg",
+        "canonical": "#1a1414",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft",
+        "canonical": "#5b4f50",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "tint": {
+        "role": "neutral",
+        "displayName": "Tint",
+        "canonical": "#f1eaea",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#e6dede",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "on-ink-soft": {
+        "role": "neutral",
+        "displayName": "On-ink Soft",
+        "canonical": "#c2b7b7",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Dark Bg",
+        "canonical": "#1d1718",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "dark-fg": {
+        "role": "neutral",
+        "displayName": "Dark Fg",
+        "canonical": "#f1eaea",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "dark-soft": {
+        "role": "neutral",
+        "displayName": "Dark Soft",
+        "canonical": "#b3a5a6",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "dark-tint": {
+        "role": "neutral",
+        "displayName": "Dark Tint",
+        "canonical": "#2a2122",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Line",
+        "canonical": "#362b2c",
+        "tonalRamp": [
+          "oklch(15% 0.010 20)",
+          "oklch(25% 0.018 20)",
+          "oklch(35% 0.025 20)",
+          "oklch(45% 0.030 20)",
+          "oklch(55% 0.030 20)",
+          "oklch(70% 0.022 20)",
+          "oklch(85% 0.012 20)",
+          "oklch(95% 0.004 20)"
+        ]
+      },
+      "dark-ugo-text": {
+        "role": "primary",
+        "displayName": "Dark UGO Red Text",
+        "canonical": "#e48a8f",
+        "tonalRamp": [
+          "oklch(15% 0.042 18)",
+          "oklch(25% 0.072 18)",
+          "oklch(35% 0.102 18)",
+          "oklch(45% 0.120 18)",
+          "oklch(55% 0.120 18)",
+          "oklch(70% 0.090 18)",
+          "oklch(85% 0.048 18)",
+          "oklch(95% 0.018 18)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "canonical": "#050404",
+        "tonalRamp": [
+          "oklch(15% 0.007 20)",
+          "oklch(25% 0.012 20)",
+          "oklch(35% 0.017 20)",
+          "oklch(45% 0.020 20)",
+          "oklch(55% 0.020 20)",
+          "oklch(70% 0.015 20)",
+          "oklch(85% 0.008 20)",
+          "oklch(95% 0.003 20)"
         ]
       }
     },
     "typographyMeta": {
-      "badge": {
-        "displayName": "Badge",
-        "purpose": "Open/closed pill only."
+      "display": {
+        "displayName": "Display",
+        "purpose": "The big time on the status board."
       },
-      "hero": {
-        "displayName": "Hero",
-        "purpose": "Landing title."
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing title, uppercase."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Card headings."
+        "purpose": "Page titles on Calendario and Profilo."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "APERTA / CHIUSA on the board."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Shift times, calendar day numbers, avatar initial, step numbers."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "All running text."
+        "purpose": "All running text, buttons, tabs, inputs."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Tabs, small buttons, messages."
+        "purpose": "Uppercase tracked section labels and the board's top bar."
       }
     },
-    "shadows": [
+    "fonts": [
       {
-        "name": "logo",
-        "value": "0 2px 12px rgb(0 0 0 / .15)",
-        "purpose": "Round logo on the landing page only."
+        "family": "Archivo",
+        "src": "/fonts/archivo.woff2",
+        "weight": "100 900",
+        "stretch": "62% 125%",
+        "display": "swap"
       }
     ],
-    "motion": [],
+    "borders": [
+      {
+        "name": "button",
+        "value": "1.5px solid var(--fg)"
+      },
+      {
+        "name": "input",
+        "value": "1.5px solid var(--line)"
+      },
+      {
+        "name": "hairline",
+        "value": "1px solid var(--line)"
+      },
+      {
+        "name": "stamp",
+        "value": "3px solid currentColor"
+      }
+    ],
+    "focus": {
+      "value": "2px solid var(--ugo)",
+      "offset": "2px"
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "switch",
+        "value": "background .15s, transform .15s ease-out",
+        "purpose": "Switch track and knob; all transitions off under prefers-reduced-motion."
+      }
+    ],
     "breakpoints": []
   },
   "components": [
     {
-      "name": "Primary Button",
-      "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Main action.",
-      "html": "<button class=\"ds-btn ds-btn-primary\">Entra</button>",
-      "css": ".ds-btn{font:16px/1.45 system-ui,sans-serif;padding:.65rem 1rem;border-radius:10px;border:1px solid #d0d7de;background:#fbfafa;color:#1b1b1f;cursor:pointer}.ds-btn-primary{background:#b14a50;border-color:#b14a50;color:#fbfafa}.ds-btn:hover{filter:brightness(.95)}.ds-btn:focus-visible{outline:2px solid #080707;outline-offset:2px}.ds-btn:active{filter:brightness(.9)}"
-    },
-    {
       "name": "Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Secondary action.",
+      "description": "Outline secondary action.",
       "html": "<button class=\"ds-btn\">Annulla</button>",
-      "css": ".ds-btn{font:16px/1.45 system-ui,sans-serif;padding:.65rem 1rem;border-radius:10px;border:1px solid #d0d7de;background:#fbfafa;color:#1b1b1f;cursor:pointer}.ds-btn:hover{filter:brightness(.95)}.ds-btn:focus-visible{outline:2px solid #080707;outline-offset:2px}.ds-btn:active{filter:brightness(.9)}"
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;font:700 16px/1.45 system-ui,sans-serif;min-height:2.9rem;padding:.6rem 1rem;border-radius:12px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer}.ds-btn:hover{background:var(--tint)}.ds-btn:focus-visible{outline:2px solid var(--ugo);outline-offset:2px}.ds-btn:active{opacity:.85}.ds-btn:disabled{opacity:.45;cursor:not-allowed}"
     },
     {
-      "name": "Status Badge",
-      "kind": "custom",
-      "refersTo": "status-badge-open",
-      "description": "The door sign.",
-      "html": "<div class=\"ds-status\"><span class=\"ds-badge\">Aperta</span><div class=\"ds-big\">12 presenti</div><div class=\"ds-hint\">Volontari: Anna, Luca · fino alle 19:00</div></div>",
-      "css": ".ds-status{text-align:center;font:16px/1.45 system-ui,sans-serif;background:#f4f6f8;border-radius:12px;padding:1rem}.ds-badge{display:inline-block;font-size:1.6rem;font-weight:700;padding:.2rem 1rem;border-radius:999px;color:#fbfafa;background:#1a8f4a}.ds-big{font-size:1.4rem;font-weight:700;margin:.4rem 0}.ds-hint{color:#666}"
-    },
-    {
-      "name": "Shift",
-      "kind": "card",
-      "refersTo": "shift",
-      "description": "A volunteer shift row.",
-      "html": "<div class=\"ds-shift\">15:00–19:00 · Anna</div>",
-      "css": ".ds-shift{font:16px/1.45 system-ui,sans-serif;padding:.4rem .6rem;border-left:4px solid #b14a50;background:#fbfafa;border-radius:6px}"
-    },
-    {
-      "name": "Header",
-      "kind": "nav",
+      "name": "Primary Button",
+      "kind": "button",
       "refersTo": "button-primary",
-      "description": "App bar.",
-      "html": "<header class=\"ds-header\"><span class=\"ds-logo\"></span><h1>Aula UGO</h1></header>",
-      "css": ".ds-header{display:flex;align-items:center;gap:.6rem;padding:.6rem 16px;background:#b14a50;color:#fbfafa;font:16px system-ui,sans-serif}.ds-header h1{font-size:1.2rem;margin:0}.ds-logo{width:32px;height:32px;border-radius:50%;background:#fbfafa}"
+      "description": "The main action, filled UGO red.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Sono in aula</button>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;font:700 16px/1.45 system-ui,sans-serif;min-height:2.9rem;padding:.6rem 1rem;border-radius:12px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer}.ds-btn:hover{background:var(--tint)}.ds-btn:focus-visible{outline:2px solid var(--ugo);outline-offset:2px}.ds-btn:active{opacity:.85}.ds-btn:disabled{opacity:.45;cursor:not-allowed}.ds-btn-primary{background:var(--ugo);border-color:var(--ugo);color:#fff}.ds-btn-primary:hover{background:var(--ugo-text);border-color:var(--ugo-text)}"
+    },
+    {
+      "name": "Small Button",
+      "kind": "button",
+      "refersTo": "button-small",
+      "description": "Compact outline button for week navigation.",
+      "html": "<button class=\"ds-btn ds-btn-small\">Oggi</button>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;font:700 16px/1.45 system-ui,sans-serif;min-height:2.9rem;padding:.6rem 1rem;border-radius:12px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer}.ds-btn:hover{background:var(--tint)}.ds-btn:focus-visible{outline:2px solid var(--ugo);outline-offset:2px}.ds-btn:active{opacity:.85}.ds-btn:disabled{opacity:.45;cursor:not-allowed}.ds-btn-small{min-height:2.2rem;padding:.3rem .8rem;font-size:.9rem}"
+    },
+    {
+      "name": "Status Board",
+      "kind": "custom",
+      "refersTo": "status-board",
+      "description": "Ink board at the top of Stato: stamp, giant condensed time, meta.",
+      "html": "<header class=\"ds-board\"><div class=\"ds-bar\"><span>Aula studio UGO</span><span>sab 20 dic</span></div><div class=\"ds-stamp ds-open\">Aperta</div><div class=\"ds-big\"><small>chiude alle</small>19:00</div><div class=\"ds-meta\"><span><b>12</b> presenti</span><span>Volontari: <b>Anna, Luca</b></span></div></header>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-board{background:var(--ink);color:var(--on-ink);padding:1.25rem 16px;display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;font:16px/1.45 system-ui,sans-serif}.ds-bar{align-self:stretch;display:flex;justify-content:space-between;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--on-ink-soft)}.ds-stamp{border:3px solid currentColor;padding:.05rem .7rem;font:900 1.2rem var(--disp);letter-spacing:.1em;text-transform:uppercase;transform:rotate(-3deg);margin-top:.5rem}.ds-open{color:var(--open-on-ink)}.ds-closed{color:var(--closed-on-ink)}.ds-big{font:900 6rem/.85 var(--disp);font-stretch:62%;font-variant-numeric:tabular-nums}.ds-big small{display:block;font:700 .9rem system-ui;color:var(--on-ink-soft);margin-bottom:.3rem}.ds-meta{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;font-size:.9rem;color:var(--on-ink-soft)}.ds-meta b{color:var(--on-ink)}"
+    },
+    {
+      "name": "Stamp (closed)",
+      "kind": "chip",
+      "refersTo": "stamp-closed",
+      "description": "Closed state on ink, always with the word.",
+      "html": "<div class=\"ds-ink\"><div class=\"ds-stamp\">Chiusa</div></div>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-ink{background:var(--ink);padding:1rem}.ds-stamp{display:inline-block;color:var(--closed-on-ink);border:3px solid currentColor;padding:.05rem .7rem;font:900 1.2rem var(--disp);letter-spacing:.1em;text-transform:uppercase;transform:rotate(-3deg)}"
+    },
+    {
+      "name": "Today Strip",
+      "kind": "custom",
+      "refersTo": "today-strip",
+      "description": "Today's shifts on an hours axis with a now marker.",
+      "html": "<div class=\"ds-wrap\"><ul class=\"ds-strip\"><li style=\"left:7%;width:29%\">9–13</li><li style=\"left:50%;width:36%\">15–20</li><span class=\"ds-now\" style=\"left:43%\"></span></ul></div>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-wrap{padding:.5rem 0;font:16px system-ui,sans-serif}.ds-strip{position:relative;height:3rem;background:var(--tint);border-radius:8px;list-style:none;margin:0;padding:0}.ds-strip li{position:absolute;top:.45rem;bottom:.45rem;background:var(--ugo);color:#fff;border-radius:5px;font-size:.7rem;font-weight:800;padding:.2rem .35rem;white-space:nowrap;overflow:hidden}.ds-now{position:absolute;top:-.3rem;bottom:-.3rem;width:2px;background:var(--fg)}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "button",
+      "description": "Fixed bottom tabs; current page in UGO red text.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" aria-current=\"page\">Stato</a><a href=\"#\">Calendario</a><a href=\"#\">Profilo</a></nav>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-tabs{display:flex;background:var(--bg);border-top:1px solid var(--line);font:16px system-ui,sans-serif}.ds-tabs a{flex:1;text-align:center;padding:.85rem 0;color:var(--soft);text-decoration:none;font-weight:700;font-size:.85rem}.ds-tabs a:hover{color:var(--fg)}.ds-tabs a:focus-visible{outline:2px solid var(--ugo);outline-offset:-2px}.ds-tabs a[aria-current=page]{color:var(--ugo-text)}"
+    },
+    {
+      "name": "Calendar Day",
+      "kind": "button",
+      "refersTo": "day-selected",
+      "description": "Day button in the week grid; selected turns ink.",
+      "html": "<div class=\"ds-week\"><button class=\"ds-day\" aria-pressed=\"false\">ven<b>19</b><i></i></button><button class=\"ds-day\" aria-pressed=\"true\">sab<b>20</b><i></i></button></div>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-week{display:flex;gap:.25rem}.ds-day{display:inline-flex;flex-direction:column;align-items:center;gap:.1rem;width:3rem;min-height:3.6rem;padding:.3rem 0;border:0;border-radius:10px;background:transparent;font:.72rem system-ui,sans-serif;color:var(--soft);cursor:pointer}.ds-day b{font:900 1.2rem var(--disp);color:var(--fg)}.ds-day i{width:5px;height:5px;border-radius:50%;background:var(--ugo)}.ds-day:hover{background:var(--tint)}.ds-day:focus-visible{outline:2px solid var(--ugo);outline-offset:2px}.ds-day[aria-pressed=true]{background:var(--ink);color:var(--on-ink-soft)}.ds-day[aria-pressed=true] b{color:var(--on-ink)}"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch",
+      "description": "Notification toggle.",
+      "html": "<label class=\"ds-row\"><span>Quando l'aula apre</span><input class=\"ds-switch\" type=\"checkbox\" role=\"switch\" checked></label>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:16px system-ui,sans-serif;color:var(--fg)}.ds-switch{appearance:none;-webkit-appearance:none;width:2.6rem;height:1.5rem;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s}.ds-switch::after{content:'';position:absolute;left:.2rem;top:.2rem;width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;transition:transform .15s ease-out}.ds-switch:checked{background:var(--fg)}.ds-switch:checked::after{transform:translateX(1.1rem);background:var(--bg)}.ds-switch:focus-visible{outline:2px solid var(--ugo);outline-offset:2px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field or select with its label above.",
+      "html": "<label class=\"ds-field\">Nome visualizzato<input class=\"ds-input\" value=\"Anna\"></label>",
+      "css": ":host{--ugo:#b14a50;--ugo-text:#a23f45;--ink:#080707;--paper:#fbfafa;--open-on-ink:#4fd18a;--closed-on-ink:#ff7a70;--closed:#b3261e;--bg:#fbfafa;--fg:#1a1414;--soft:#5b4f50;--tint:#f1eaea;--line:#e6dede;--on-ink:#fbfafa;--on-ink-soft:#c2b7b7;--disp:'Archivo',system-ui,sans-serif}.ds-field{display:flex;flex-direction:column;gap:.3rem;font:600 .9rem system-ui,sans-serif;color:var(--fg)}.ds-input{font:16px system-ui,sans-serif;min-height:2.6rem;padding:.4rem .6rem;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}.ds-input:hover{border-color:var(--soft)}.ds-input:focus-visible{outline:2px solid var(--ugo);outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "The Door Sign",
-    "overview": "Aula UGO behaves like the *Aperto / Chiuso* sign hanging on the study room door. A student opening the app on the street gets the answer before anything else: open or closed, how many inside, until when. Everything else (calendar, check-in, notifications, the volunteer tools) sits below that sign, quieter and in order.\n\nThe look is the logo's: brick red and ink on warm white, hand-made rather than corporate. It is a volunteer association's tool, informal and warm, never a university portal. Surfaces are flat and tonal; nothing floats.",
+    "northStar": "The Notice Board",
+    "overview": "Aula UGO reads like the board pinned by the study room door. At the top of Stato an ink panel carries a rubber stamp, APERTA or CHIUSA, slightly askew, and under it one giant condensed number: when the room closes, or when it next opens. Below the board, on light paper, the day's shifts run as a strip of UGO red blocks with a line for now, then the actions. Calendario and Profilo are the same paper with a big condensed title at the head.\n\nThe look is the logo's: brick red and ink on warm white, printed rather than rendered. One loud display face (Archivo, squeezed narrow) does the numbers and titles; everything you read in sentences is the plain system font. It is a volunteer association's tool, informal and direct, never a university portal. Surfaces are flat: contrast comes from ink against paper, not from depth.",
     "keyCharacteristics": [
-      "One dominant status answer per screen, readable at arm's length.",
-      "Logo palette only: UGO red, ink, paper. Green and red status colours are reserved for open/closed.",
-      "Flat, tonal cards on a plain background; no shadows except the round logo on the landing page.",
-      "System font, compact phone-first column, bottom tab bar within thumb reach."
+      "An ink status board at the top of Stato: rotated stamp, giant condensed time, then count and volunteers.",
+      "Logo palette only: UGO red, ink, paper. Green and red mean open and closed, and always come with the word.",
+      "Archivo, condensed and heavy, only for display; system-ui for everything else.",
+      "Light paper pages, hairline rules instead of cards, uppercase tracked labels instead of headings.",
+      "Flat: no shadows, gradients or glass anywhere."
     ],
     "rules": [
       {
@@ -171,26 +491,41 @@
       },
       {
         "name": "The Sign Colour Rule",
-        "body": "Green and closed-red mean only \"open\" and \"closed\". Closed red sits right next to UGO red, so the closed badge always carries its word (\"Chiusa\"), never colour alone.",
+        "body": "Green and closed-red mean only \"open\" and \"closed\", and always sit beside the word (APERTA, CHIUSA). Closed red is close to UGO red, so colour alone never carries the state.",
         "section": "colors"
       },
       {
-        "name": "The Flat Door Rule",
-        "body": "No card shadows, no gradients, no glass.",
+        "name": "The Crest Distance Rule",
+        "body": "The Comune di Forlimpopoli crest is red and green, so it appears only as the credit at the foot of Profilo and the landing page, never near the room's status.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Loud Face Rule",
+        "body": "Archivo is for numbers, the stamp and titles only. Running text, buttons, tabs and form labels stay in system-ui.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Board Rule",
+        "body": "No shadows, no gradients, no glass.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** put the open/closed answer first on any screen where it applies.",
+      "**Do** put the open/closed answer first on any screen where it applies, on the ink board.",
       "**Do** take every brand colour from the logo: UGO red #b14a50, ink #080707, paper #fbfafa.",
-      "**Do** pair every status colour with its word.",
-      "**Do** keep layouts flat and tonal."
+      "**Do** pair every status colour with its word; on ink use the on-ink variants (#4fd18a, #ff7a70).",
+      "**Do** set times and titles in Archivo 900 condensed, and all sentences in system-ui.",
+      "**Do** separate content with 1px `line` hairlines and uppercase tracked labels rather than cards.",
+      "**Do** keep the Comune crest at the foot of Profilo and the landing page."
     ],
     "donts": [
       "**Don't** bring back blue #00a2e7 or magenta #ca1a70.",
       "**Don't** make it look like an institutional or university portal: no grey density, no bureaucratic forms.",
-      "**Don't** add heavy shadows, layered cards or skeuomorphic effects.",
-      "**Don't** use green or closed-red for anything other than the room's state."
+      "**Don't** add shadows, gradients, glass or layered cards.",
+      "**Don't** use green or closed-red for anything other than the room's state.",
+      "**Don't** put the Comune crest near the status board or any open/closed signal.",
+      "**Don't** use one-sided accent bars (a coloured border on one side of a row or card).",
+      "**Don't** use Archivo for body text, buttons or tabs."
     ]
   }
 }
