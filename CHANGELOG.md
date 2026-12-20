@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+### Added
+
+- Status board at the top of Stato: UGO logo, a stamped "Aperta"/"Chiusa", and the closing time or next opening in large numbers.
+- Today's shifts on a time strip under the status, with a marker for the current time.
+- Profilo tab for everyone: notification settings, appearance (Sistema, Chiaro, Scuro) and sign-in for guests; check-in/out, display name and room QR for volunteers.
+- Comune di Forlimpopoli crest at the foot of Profilo and of the browser page.
+
+### Changed
+
+- New look across the app: ink and paper with UGO red, Archivo for times and titles, neutral dark mode.
+- Calendario shows a week strip and the selected day's shifts, with gaps marked "Chiusa".
+- Browser landing page: short pitch, one install button on Android, numbered steps on iPhone; arriving from the room QR shows the status and check-in result first.
+- Notification settings moved from Stato to Profilo.
+- The Volontari tab is replaced by Profilo; `/volontari` redirects to `/profilo`.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added
