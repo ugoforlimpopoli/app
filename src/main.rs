@@ -258,13 +258,19 @@ async fn volunteer_checkin(State(s): State<AppState>, jar: PrivateCookieJar, Jso
         }
         sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES (?, ?, ?)").bind(&sub).bind(start).bind(until).execute(&s.db).await?;
     }
+    check_in(&s, &sub, t).await?;
+    let _ = s.changed.send(());
+    Ok(Json(json!({ "ok": true })))
+}
+
+/// Checks a volunteer in (no-op if already in); caller holds `s.lock`.
+async fn check_in(s: &AppState, sub: &str, since: i64) -> Result<(), sqlx::Error> {
     let was_open = is_open(&s.db).await?;
-    sqlx::query("INSERT OR IGNORE INTO presence (id, sub, since) VALUES (?, ?, ?)").bind(format!("v:{sub}")).bind(&sub).bind(t).execute(&s.db).await?;
+    sqlx::query("INSERT OR IGNORE INTO presence (id, sub, since) VALUES (?, ?, ?)").bind(format!("v:{sub}")).bind(sub).bind(since).execute(&s.db).await?;
     if !was_open {
         s.push.send("opened", "Aula aperta", "L'aula UGO è aperta!");
     }
-    let _ = s.changed.send(());
-    Ok(Json(json!({ "ok": true })))
+    Ok(())
 }
 
 async fn volunteer_checkout(State(s): State<AppState>, jar: PrivateCookieJar) -> ApiResult {
@@ -335,7 +341,12 @@ fn check_shift(r: &ShiftReq) -> Result<(), ApiError> {
 async fn create_shift(State(s): State<AppState>, jar: PrivateCookieJar, Json(r): Json<ShiftReq>) -> ApiResult {
     let sub = auth::volunteer(&s, &jar).await?;
     check_shift(&r)?;
-    let id = sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES (?, ?, ?)").bind(sub).bind(r.start).bind(r.end).execute(&s.db).await?.last_insert_rowid();
+    let id = sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES (?, ?, ?)").bind(&sub).bind(r.start).bind(r.end).execute(&s.db).await?.last_insert_rowid();
+    if r.start <= now() {
+        // saving a shift that covers now means "I'm here" (forgotten check-in)
+        let _g = s.lock.lock().await;
+        check_in(&s, &sub, r.start).await?;
+    }
     let _ = s.changed.send(());
     Ok(Json(json!({ "id": id })))
 }
@@ -343,9 +354,13 @@ async fn create_shift(State(s): State<AppState>, jar: PrivateCookieJar, Json(r):
 async fn update_shift(State(s): State<AppState>, jar: PrivateCookieJar, Path(id): Path<i64>, Json(r): Json<ShiftReq>) -> ApiResult {
     let sub = auth::volunteer(&s, &jar).await?;
     check_shift(&r)?;
-    let n = sqlx::query("UPDATE shifts SET start = ?, \"end\" = ? WHERE id = ? AND sub = ?").bind(r.start).bind(r.end).bind(id).bind(sub).execute(&s.db).await?.rows_affected();
+    let n = sqlx::query("UPDATE shifts SET start = ?, \"end\" = ? WHERE id = ? AND sub = ?").bind(r.start).bind(r.end).bind(id).bind(&sub).execute(&s.db).await?.rows_affected();
     if n == 0 {
         return Err(ApiError(StatusCode::NOT_FOUND, "not_found"));
+    }
+    if r.start <= now() {
+        let _g = s.lock.lock().await;
+        check_in(&s, &sub, r.start).await?;
     }
     let _ = s.changed.send(());
     Ok(Json(json!({ "ok": true })))
@@ -469,5 +484,18 @@ mod tests {
         assert_eq!((st["open"].as_bool(), st["present"].as_i64(), st["me_here"].as_bool()), (Some(false), Some(0), Some(false)));
         let end: i64 = sqlx::query_scalar("SELECT \"end\" FROM shifts").fetch_one(&s.db).await.unwrap();
         assert!(end < until && end >= now());
+    }
+
+    #[tokio::test]
+    async fn retroactive_shift_opens_room() {
+        let (s, jar) = setup().await;
+        let slot = now() - now() % SLOT;
+        let shift = |start| Json(ShiftReq { start, end: slot + 4 * SLOT });
+        assert!(create_shift(State(s.clone()), jar.clone(), shift(slot + 2 * SLOT)).await.is_ok());
+        assert_eq!(status(&s.db, None, None).await.unwrap()["open"], false);
+        let start = slot - SLOT;
+        assert!(create_shift(State(s.clone()), jar, shift(start)).await.is_ok());
+        let st = status(&s.db, None, Some("s1")).await.unwrap();
+        assert_eq!((st["open"].as_bool(), st["since"].as_i64(), st["volunteer_here"].as_bool()), (Some(true), Some(start), Some(true)));
     }
 }
