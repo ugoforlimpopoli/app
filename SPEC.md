@@ -26,6 +26,7 @@ See `openspec/specs/presence/spec.md`.
 ## Notifications (Web Push)
 - Anonymous subscriptions with per-event toggles: room opened, room closed.
 - Volunteer devices: "no volunteer tomorrow" at 20:00 (checked every day), with opt-out per device.
+- Volunteer devices: shift-ending prompt 5' before the end of their shift (see `openspec/specs/presence/`).
 - iOS requires the PWA to be installed (16.4+).
 
 ## Landing page

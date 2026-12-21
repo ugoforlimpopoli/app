@@ -30,13 +30,24 @@ impl Push {
             "reminder" => "SELECT endpoint, p256dh, auth FROM push_subs WHERE reminder = 1 AND sub IS NOT NULL",
             _ => unreachable!(),
         };
-        let payload = json!({ "title": title, "body": body, "tag": kind }).to_string();
+        self.fan_out(sql, None, json!({ "title": title, "body": body, "tag": kind }).to_string());
+    }
+
+    /// Fire-and-forget send to the devices of one volunteer (`ending` tag), whatever their toggles.
+    pub fn send_to(self: &std::sync::Arc<Self>, sub: &str, title: &str, body: &str) {
+        let payload = json!({ "title": title, "body": body, "tag": "ending" }).to_string();
+        self.fan_out("SELECT endpoint, p256dh, auth FROM push_subs WHERE sub = ?", Some(sub.into()), payload);
+    }
+
+    /// Sends `payload` to the subscriptions `sql` selects (binding `sub` if given); drops dead endpoints.
+    fn fan_out(self: &std::sync::Arc<Self>, sql: &'static str, sub: Option<String>, payload: String) {
         let me = self.clone();
         tokio::spawn(async move {
-            let subs: Vec<(String, String, String)> = sqlx::query_as(sql)
-                .fetch_all(&me.db)
-                .await
-                .unwrap_or_default();
+            let mut q = sqlx::query_as(sql);
+            if let Some(sub) = sub {
+                q = q.bind(sub);
+            }
+            let subs: Vec<(String, String, String)> = q.fetch_all(&me.db).await.unwrap_or_default();
             for (endpoint, p256dh, auth) in subs {
                 let info = SubscriptionInfo::new(endpoint.clone(), p256dh, auth);
                 if let Err(e) = me.send_one(&info, payload.as_bytes()).await {

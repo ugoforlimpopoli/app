@@ -15,7 +15,7 @@ use futures_util::StreamExt;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sqlx::{Row, SqlitePool};
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 use tokio::sync::{broadcast, Mutex};
 use tower_http::services::{ServeDir, ServeFile};
 
@@ -136,13 +136,15 @@ async fn main() {
 
 // ---------- status ----------
 
+/// A checked-in volunteer's end time (`p` = presence row, ?1 = now): same "current shift" rule as
+/// check-in, where a shift starting within SLOT (900 s) counts.
+const END_TIME: &str = "(SELECT MAX(s.\"end\") FROM shifts s WHERE s.sub = p.sub AND s.start <= ?1 + 900 AND s.\"end\" > ?1)";
+
 async fn status(db: &SqlitePool, device: Option<&str>, sub: Option<&str>) -> Result<Value, sqlx::Error> {
     let t = now();
-    let vols = sqlx::query(
-        "SELECT v.display_name, p.since,
-           (SELECT MAX(s.\"end\") FROM shifts s WHERE s.sub = p.sub AND s.start <= ?1 AND s.\"end\" > ?1) AS until
-         FROM presence p JOIN volunteers v ON v.sub = p.sub ORDER BY p.since",
-    )
+    let vols = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT p.sub, v.display_name, p.since, {END_TIME} AS until FROM presence p JOIN volunteers v ON v.sub = p.sub ORDER BY p.since"
+    )))
     .bind(t)
     .fetch_all(db)
     .await?;
@@ -167,6 +169,7 @@ async fn status(db: &SqlitePool, device: Option<&str>, sub: Option<&str>) -> Res
         "next": next.map(|r| json!({ "start": r.get::<i64, _>(0), "end": r.get::<i64, _>(1) })),
         "me_here": match device { Some(d) => here(d.to_string()).await?, None => false },
         "volunteer_here": match sub { Some(s) => here(format!("v:{s}")).await?, None => false },
+        "volunteer_until": vols.iter().find(|r| sub == Some(r.get::<&str, _>("sub"))).and_then(|r| r.get::<Option<i64>, _>("until")),
     }))
 }
 
@@ -245,18 +248,25 @@ async fn volunteer_checkin(State(s): State<AppState>, jar: PrivateCookieJar, Jso
     let sub = auth::volunteer(&s, &jar).await?;
     let t = now();
     let _g = s.lock.lock().await;
-    let current: Option<i64> = sqlx::query_scalar("SELECT id FROM shifts WHERE sub = ?1 AND start <= ?2 AND \"end\" > ?2")
+    // the shift holding the end time; without `until`, one ending within 15' doesn't count (ask "until when?")
+    let current: Option<(i64, i64)> = sqlx::query_as("SELECT id, start FROM shifts WHERE sub = ?1 AND start <= ?2 AND \"end\" > ?3 ORDER BY \"end\" DESC LIMIT 1")
         .bind(&sub)
         .bind(t + SLOT) // arriving up to 15' early counts as the shift
+        .bind(if r.until.is_some() { t } else { t + SLOT })
         .fetch_optional(&s.db)
         .await?;
-    if current.is_none() {
-        let until = r.until.ok_or(ApiError(StatusCode::CONFLICT, "need_until"))?;
-        let start = t - t % SLOT;
-        if until <= t || until % SLOT != 0 || until - start > MAX_SHIFT {
+    if let Some(until) = r.until {
+        // "here until": moves the current shift's end, or creates a shift from now
+        let start = current.map_or(t - t % SLOT, |c| c.1);
+        if until <= t.max(start) || until % SLOT != 0 || until - start > MAX_SHIFT {
             return Err(ApiError(StatusCode::BAD_REQUEST, "bad_until"));
         }
-        sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES (?, ?, ?)").bind(&sub).bind(start).bind(until).execute(&s.db).await?;
+        match current {
+            Some((id, _)) => sqlx::query("UPDATE shifts SET \"end\" = ? WHERE id = ?").bind(until).bind(id).execute(&s.db).await?,
+            None => sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES (?, ?, ?)").bind(&sub).bind(start).bind(until).execute(&s.db).await?,
+        };
+    } else if current.is_none() {
+        return Err(ApiError(StatusCode::CONFLICT, "need_until"));
     }
     check_in(&s, &sub, t).await?;
     let _ = s.changed.send(());
@@ -412,10 +422,47 @@ async fn qr(State(s): State<AppState>, jar: PrivateCookieJar) -> ApiResult<Respo
 
 // ---------- scheduled jobs (Europe/Rome) ----------
 
+/// Shift ends: reminds each checked-in volunteer 5' before their end time (once per end time,
+/// tracked in `reminded`) and checks out those who have none left, closing the room if it empties.
+async fn end_shifts(s: &AppState, t: i64, reminded: &mut HashMap<String, i64>) -> Result<(), sqlx::Error> {
+    let _g = s.lock.lock().await;
+    let rows: Vec<(String, Option<i64>)> = sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT p.sub, {END_TIME} FROM presence p WHERE p.sub IS NOT NULL")))
+        .bind(t)
+        .fetch_all(&s.db)
+        .await?;
+    let mut gone = false;
+    for (sub, end) in rows {
+        match end {
+            None => {
+                sqlx::query("DELETE FROM presence WHERE id = ?").bind(format!("v:{sub}")).execute(&s.db).await?;
+                gone = true;
+            }
+            Some(end) if end - t <= 300 && reminded.get(&sub) != Some(&end) => {
+                let at = chrono::DateTime::from_timestamp(end, 0).map(|d| d.with_timezone(&Rome).format("%H:%M").to_string()).unwrap_or_default();
+                let body = format!("Te ne vai? Se resti, cambia l'orario. Se non fai nulla, alle {at} risulterai uscito/a.");
+                s.push.send_to(&sub, &format!("Il tuo turno finisce alle {at}"), &body);
+                reminded.insert(sub, end);
+            }
+            _ => {}
+        }
+    }
+    if gone {
+        if !is_open(&s.db).await? {
+            close_room(s).await?;
+        }
+        let _ = s.changed.send(());
+    }
+    Ok(())
+}
+
 async fn scheduler(s: AppState) {
     let mut last_reset = None;
     let mut last_reminder = None;
+    let mut reminded = HashMap::new();
     loop {
+        if let Err(e) = end_shifts(&s, now(), &mut reminded).await {
+            eprintln!("end_shifts: {e}");
+        }
         let local = Utc::now().with_timezone(&Rome);
         let today = local.date_naive();
         if local.hour() == 0 && last_reset != Some(today) {
@@ -484,6 +531,83 @@ mod tests {
         assert_eq!((st["open"].as_bool(), st["present"].as_i64(), st["me_here"].as_bool()), (Some(false), Some(0), Some(false)));
         let end: i64 = sqlx::query_scalar("SELECT \"end\" FROM shifts").fetch_one(&s.db).await.unwrap();
         assert!(end < until && end >= now());
+    }
+
+    // fixed times: end_shifts takes `t`, so these tests don't depend on the clock
+    const T: i64 = 1_800_000_000 - 1_800_000_000 % SLOT;
+    const E: i64 = T + 8 * SLOT;
+
+    async fn on_duty(s: &AppState, sub: &str, end: i64) {
+        sqlx::query("INSERT OR IGNORE INTO volunteers VALUES (?1, ?1, ?1)").bind(sub).execute(&s.db).await.unwrap();
+        sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES (?, ?, ?)").bind(sub).bind(T).bind(end).execute(&s.db).await.unwrap();
+        sqlx::query("INSERT INTO presence VALUES (?, ?, ?)").bind(format!("v:{sub}")).bind(sub).bind(T).execute(&s.db).await.unwrap();
+    }
+
+    async fn present(s: &AppState) -> Vec<String> {
+        sqlx::query_scalar("SELECT id FROM presence ORDER BY id").fetch_all(&s.db).await.unwrap()
+    }
+
+    #[tokio::test]
+    async fn shift_end_reminds_then_closes_room() {
+        let (s, _) = setup().await;
+        on_duty(&s, "s1", E).await;
+        sqlx::query("INSERT INTO presence (id, since) VALUES ('dev-12345', ?)").bind(T).execute(&s.db).await.unwrap();
+        let mut reminded = HashMap::new();
+        end_shifts(&s, E - 400, &mut reminded).await.unwrap();
+        assert!(reminded.is_empty());
+        end_shifts(&s, E - 200, &mut reminded).await.unwrap();
+        end_shifts(&s, E - 100, &mut reminded).await.unwrap();
+        assert_eq!((reminded.len(), reminded["s1"], present(&s).await.len()), (1, E, 2));
+        // staying one slot longer: reminded again for the new end, then out
+        sqlx::query("UPDATE shifts SET \"end\" = ?").bind(E + SLOT).execute(&s.db).await.unwrap();
+        end_shifts(&s, E, &mut reminded).await.unwrap();
+        assert_eq!((reminded["s1"], present(&s).await.len()), (E, 2));
+        end_shifts(&s, E + SLOT - 200, &mut reminded).await.unwrap();
+        assert_eq!(reminded["s1"], E + SLOT);
+        end_shifts(&s, E + SLOT, &mut reminded).await.unwrap();
+        assert!(present(&s).await.is_empty()); // volunteer and attendee out, room closed
+    }
+
+    #[tokio::test]
+    async fn shift_end_keeps_room_open_for_others() {
+        let (s, _) = setup().await;
+        on_duty(&s, "s1", E).await;
+        on_duty(&s, "s2", E + 4 * SLOT).await;
+        end_shifts(&s, E, &mut HashMap::new()).await.unwrap();
+        assert_eq!(present(&s).await, vec!["v:s2"]);
+    }
+
+    #[tokio::test]
+    async fn next_shift_soon_keeps_volunteer_in() {
+        let (s, _) = setup().await;
+        on_duty(&s, "s1", E).await;
+        sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES ('s1', ?, ?)").bind(E + SLOT).bind(E + 5 * SLOT).execute(&s.db).await.unwrap();
+        end_shifts(&s, E, &mut HashMap::new()).await.unwrap();
+        assert_eq!(present(&s).await, vec!["v:s1"]);
+    }
+
+    #[tokio::test]
+    async fn staying_longer_moves_shift_end() {
+        let (s, jar) = setup().await;
+        let slot = now() - now() % SLOT;
+        let checkin = |until| volunteer_checkin(State(s.clone()), jar.clone(), Json(CheckinReq { until: Some(until) }));
+        assert!(checkin(slot + 2 * SLOT).await.is_ok());
+        assert!(checkin(slot + 6 * SLOT).await.is_ok());
+        assert_eq!(status(&s.db, None, Some("s1")).await.unwrap()["volunteer_until"], slot + 6 * SLOT);
+        assert!(matches!(checkin(slot + 7 * SLOT + 1).await, Err(ApiError(StatusCode::BAD_REQUEST, "bad_until"))));
+        let ends: Vec<i64> = sqlx::query_scalar("SELECT \"end\" FROM shifts").fetch_all(&s.db).await.unwrap();
+        assert_eq!(ends, vec![slot + 6 * SLOT]); // moved, not duplicated
+    }
+
+    #[tokio::test]
+    async fn early_arrival_shows_shift_end() {
+        let (s, jar) = setup().await;
+        let next = now() - now() % SLOT + SLOT; // starts in at most 15'
+        sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES ('s1', ?, ?)").bind(next).bind(next + 4 * SLOT).execute(&s.db).await.unwrap();
+        assert!(volunteer_checkin(State(s.clone()), jar, Json(CheckinReq { until: None })).await.is_ok());
+        let st = status(&s.db, None, Some("s1")).await.unwrap();
+        assert_eq!((st["until"].as_i64(), st["volunteer_until"].as_i64()), (Some(next + 4 * SLOT), Some(next + 4 * SLOT)));
+        assert_eq!(status(&s.db, None, None).await.unwrap()["volunteer_until"], Value::Null);
     }
 
     #[tokio::test]

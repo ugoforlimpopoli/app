@@ -275,7 +275,11 @@ function Notifications({ me }) {
   const [prefs, setPrefs] = useState(() => JSON.parse(store.get('prefs') || '{"opened":true,"closed":true,"reminder":true}'))
   const [msg, setMsg] = useState(null)
   useEffect(() => {
-    if (supported) navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then(setSub)
+    if (supported) navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then((s) => {
+      setSub(s)
+      // ties a device subscribed as a guest to the volunteer, so shift-end prompts reach it
+      if (s && me) api('/api/push', { method: 'POST', body: { ...s.toJSON(), ...prefs } }).catch(() => {})
+    })
   }, [])
   const head = <span class="label">{t.notif.title}</span>
   if (isIOS && !standalone) return <section class="stack">{head}<p class="hint">{t.notif.iosInstallFirst}</p></section>

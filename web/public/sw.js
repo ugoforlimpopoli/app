@@ -11,7 +11,7 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
-  const url = e.notification.tag === 'reminder' ? '/calendario' : '/'
+  const url = { reminder: '/calendario', ending: '/profilo' }[e.notification.tag] || '/'
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then((cs) => {
     const c = cs.find((c) => 'focus' in c)
     return c ? c.navigate(url).then((c) => c && c.focus()) : self.clients.openWindow(url)
