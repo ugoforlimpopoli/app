@@ -21,7 +21,10 @@ body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: var(--bg); 
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 p { margin: 0; }
 
-main { max-width: 40rem; margin: 0 auto; padding-top: 1.5rem; padding-bottom: calc(5rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 1.25rem; }
+/* main fills the screen so the crest (.credit, margin-top: auto) sits at the bottom of short pages */
+#app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; max-width: 40rem; margin: 0 auto; padding-top: 1.5rem; padding-bottom: calc(.75rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 1.25rem; }
+main:has(+ nav.tabs) { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 .pad { padding: 0 16px; display: flex; flex-direction: column; gap: 1.25rem; }
 .page-h { padding: calc(env(safe-area-inset-top) + .5rem) 16px 0; font: 900 2.4rem/1 var(--disp); font-stretch: 75%; }
 .label { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: var(--soft); }
@@ -109,8 +112,9 @@ button.slot { border-width: 0 0 1px; border-radius: 0; min-height: 0; justify-co
 .qr { width: 100%; max-width: 260px; background: #fff; display: block; margin: .25rem auto; border-radius: 8px; }
 
 /* Credit */
-.credit { display: flex; gap: .7rem; align-items: center; padding: 1rem 16px 0; margin-top: .75rem; border-top: 1px solid var(--line); font-weight: 700; font-size: .9rem; }
-.credit img { width: 2.5rem; height: 2.5rem; }
+.credit { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .75rem 16px 0; margin-top: auto; border-top: 1px solid var(--line); font-size: .75rem; color: var(--soft); text-align: center; }
+.credit img { width: 1.5rem; height: 1.5rem; vertical-align: middle; margin-right: .4rem; }
+.credit a { color: inherit; }
 
 /* Landing */
 .lhead { background: var(--ink); color: var(--on-ink); padding: calc(env(safe-area-inset-top) + 2rem) 16px 1.5rem; }
@@ -124,6 +128,7 @@ button.slot { border-width: 0 0 1px; border-radius: 0; min-height: 0; justify-co
 ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
 ol.steps li { counter-increment: s; display: flex; gap: .7rem; }
 ol.steps li::before { content: counter(s); font: 900 1.15rem/1.25 var(--disp); color: var(--ugo-text); min-width: .8rem; }
+.back { align-self: flex-start; display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: -1rem; padding: 0 16px; font-weight: 700; color: var(--ugo-text); text-decoration: none; }
 details summary { cursor: pointer; color: var(--ugo-text); font-weight: 700; font-size: .9rem; }
 details p { margin-top: .4rem; font-size: .9rem; color: var(--soft); }
 

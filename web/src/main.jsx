@@ -44,7 +44,19 @@ function useMe() {
 const fromQr = new URLSearchParams(location.search).has('checkin')
 
 function Browser() {
-  return fromQr ? <QrCheckin /> : <Landing />
+  return fromQr ? <QrCheckin /> : location.pathname === '/calendario' ? <BrowserCalendar /> : <Landing />
+}
+
+// Read-only for guests; a browser that holds a volunteer session gets the same tools as the app.
+function BrowserCalendar() {
+  const [me] = useMe()
+  return (
+    <main>
+      <a class="back" href="/">‹ {t.landing}</a>
+      <Calendar me={me} />
+      <Credit />
+    </main>
+  )
 }
 
 function QrCheckin() {
@@ -204,6 +216,7 @@ function Landing() {
         <div class="pad">
           <ul class="feat">{t.features.map((f) => <li>{f}</li>)}</ul>
           <OpenInApp />
+          <a class="button" href="/calendario">{t.seeShifts}</a>
         </div>
         <Install />
         <Credit />
