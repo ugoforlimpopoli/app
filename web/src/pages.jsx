@@ -3,7 +3,10 @@ import { api, hm, day, atTime, slots, startOfDay, addDays } from './api.js'
 import { t } from './strings.js'
 
 export const Credit = () => (
-  <footer class="credit"><img src="/comune-forlimpopoli.webp" alt={t.comuneAlt} width="40" height="40" />{t.comune}</footer>
+  <footer class="credit">
+    <p><img src="/comune-forlimpopoli.webp" alt={t.comuneAlt} width="40" height="40" />{t.comune}</p>
+    <p><a href="https://github.com/ugoforlimpopoli/app">{t.maintained}</a> · {__APP_VERSION__}</p>
+  </footer>
 )
 
 const toHHMM = (ts) => hm(ts)

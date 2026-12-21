@@ -3,6 +3,7 @@ WORKDIR /web
 COPY web/package*.json ./
 RUN npm ci
 COPY web/ ./
+ARG GIT_SHA
 RUN npm run build
 
 FROM rust:1-bookworm AS server

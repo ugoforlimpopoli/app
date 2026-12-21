@@ -24,6 +24,8 @@ export const t = {
   pitch: "Sai se l'aula è aperta prima di uscire di casa.",
   features: ["Stato dell'aula in tempo reale: aperta, fino a che ora, quanti presenti", 'Notifica quando apre e quando chiude', 'Segni la presenza inquadrando il QR in aula'],
   free: "Gratis, senza account. Funziona come un'app normale.",
+  seeShifts: 'Vedi i turni',
+  maintained: 'Maintained with ❤️ by @niccolozanotti',
   comune: 'Comune di Forlimpopoli', comuneAlt: 'Stemma del Comune di Forlimpopoli',
   install: {
     title: "Installa l'app sul telefono",
