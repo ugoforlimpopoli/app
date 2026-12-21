@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { api, hm, day, atTime, slots, startOfDay, addDays } from './api.js'
 import { t } from './strings.js'
 
@@ -112,20 +112,29 @@ export function Volunteer({ me, reloadMe, status, children }) {
     setName(me.display_name)
     api('/api/room').then(setRoom).catch(() => {})
   }, [me])
-
+  const end = status?.volunteer_until
+  useEffect(() => { if (end) setUntil(hm(end)) }, [end])
+  // leaving, by hand or at the shift end, gets a line instead of a silent switch back to check-in
+  const here = status?.volunteer_here
+  const [busy, setBusy] = useState(false)
+  const [bye, setBye] = useState(false)
+  const wasHere = useRef(false)
+  useEffect(() => { if (here !== undefined) { setBye(wasHere.current && !here); wasHere.current = here } }, [here])
 
   const nowTs = Date.now() / 1000
   const untilOptions = slots.map((s) => [s, atTime(new Date(), s)]).filter(([, ts]) => ts > nowTs)
+  const quick = end ? [1800, 3600].map((d) => end + d).filter((ts) => untilOptions.some(([, o]) => o === ts)) : []
   const checkin = async (u) => {
+    setBusy(true)
     try {
       await api('/api/volunteer/checkin', { method: 'POST', body: { until: u } })
       setAskUntil(false); setMsg(null)
     } catch (e) {
       if (e.code === 'need_until') { setAskUntil(true); setUntil(untilOptions[Math.min(8, untilOptions.length - 1)]?.[0] || '') }
-      else setMsg(t.error)
-    }
+      else setMsg(e.code === 'bad_until' ? t.vol.badUntil : t.error)
+    } finally { setBusy(false) }
   }
-  const checkout = () => api('/api/volunteer/checkout', { method: 'POST' }).catch(() => setMsg(t.error))
+  const checkout = () => { setBusy(true); api('/api/volunteer/checkout', { method: 'POST' }).catch(() => setMsg(t.error)).finally(() => setBusy(false)) }
   const saveName = () => api('/api/me', { method: 'PUT', body: { display_name: name } }).then(reloadMe).catch(() => setMsg(t.error))
   const rotate = async () => { if (confirm(t.vol.rotateConfirm)) setRoom(await api('/api/room/rotate', { method: 'POST' })) }
   const logout = async () => { await api('/auth/logout', { method: 'POST' }); location.href = '/' }
@@ -134,13 +143,31 @@ export function Volunteer({ me, reloadMe, status, children }) {
     <>
       <div class="who-row"><div class="avatar" aria-hidden="true">{(me.display_name || me.username).charAt(0).toUpperCase()}</div><div><b>{me.display_name || me.username}</b><span class="chip">{t.vol.badge}</span></div></div>
       <section class="stack">
-        {status?.volunteer_here ? <><p class="ok">{t.vol.here}</p><button class="primary" onClick={checkout}>{t.vol.checkout}</button></>
+        {!status ? null // until the first status arrives, don't offer check-in to someone already in
+          : status.volunteer_here ? <>
+              <p class="ok" role="status">{end ? t.vol.hereUntil(hm(end)) : t.vol.here}</p>
+              {end && <>
+                <p class="hint">{t.vol.autoOut(hm(end))}</p>
+                <div class="stack" role="group" aria-labelledby="stay-l">
+                  <span class="label" id="stay-l">{t.vol.stayUntil}</span>
+                  {quick.length > 0 && <div class="row">{quick.map((ts) => <button disabled={busy} onClick={() => checkin(ts)}>{hm(ts)}</button>)}</div>}
+                  <div class="row">
+                    <select aria-labelledby="stay-l" value={until} onChange={(e) => setUntil(e.target.value)}>{untilOptions.map(([s]) => <option>{s}</option>)}</select>
+                    <button disabled={busy} onClick={() => checkin(atTime(new Date(), until))}>{t.vol.update}</button>
+                  </div>
+                </div>
+              </>}
+              <button class="primary apart" disabled={busy} onClick={checkout}>{status.volunteers.length <= 1 ? t.vol.closeRoom : t.vol.leave}</button>
+            </>
           : askUntil ? <>
               <label class="field">{t.vol.untilQ} <select value={until} onChange={(e) => setUntil(e.target.value)}>{untilOptions.map(([s]) => <option>{s}</option>)}</select></label>
-              <button class="primary" onClick={() => checkin(atTime(new Date(), until))}>{t.vol.confirm}</button>
+              <button class="primary" disabled={busy} onClick={() => checkin(atTime(new Date(), until))}>{t.vol.confirm}</button>
             </>
-          : <button class="primary" onClick={() => checkin(null)}>{t.vol.checkin}</button>}
-        {msg && <p class="msg error">{msg}</p>}
+          : <>
+              {bye && <p class="ok" role="status">{t.vol.bye}</p>}
+              <button class="primary" disabled={busy} onClick={() => checkin(null)}>{t.vol.checkin}</button>
+            </>}
+        {msg && <p class="msg error" role="alert">{msg}</p>}
       </section>
       <span class="label">{t.vol.tools}</span>
       <section class="stack">

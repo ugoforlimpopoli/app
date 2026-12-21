@@ -69,6 +69,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .small { min-height: 2.2rem; padding: .3rem .8rem; font-size: .9rem; }
 .row { display: flex; flex-wrap: wrap; gap: .5rem; }
 .stack { display: flex; flex-direction: column; gap: .5rem; }
+.row select { flex: 1; }
+.apart { margin-top: .75rem; } /* with the .5rem stack gap: the 1.25rem section gap */
 select, input { font: inherit; min-height: 2.6rem; padding: .4rem .6rem; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); }
 label.field { display: flex; flex-direction: column; gap: .3rem; font-weight: 600; font-size: .9rem; }
 
