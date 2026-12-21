@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- "Vedi i turni" on the browser page: the shift calendar opens in the browser tab, read-only, without installing the app. `/calendario` links can be shared.
+- Footer with a link to the source code and the app version, including the commit it was built from.
+
+### Changed
+
+- The Comune di Forlimpopoli crest is now a small footer that stays at the bottom of short pages.
+
+### Fixed
+
+- A volunteer who adds their own shift after it has started is checked in from the shift start, and the room shows as open.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added
@@ -61,7 +76,9 @@ All notable changes to this project are documented here. The format follows
 - Installable PWA with install instructions for iOS and Android.
 - Container image published to `ghcr.io/ugoforlimpopoli/app`.
 
-[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/ugoforlimpopoli/app/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/ugoforlimpopoli/app/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ugoforlimpopoli/app/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ugoforlimpopoli/app/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ugoforlimpopoli/app/releases/tag/v0.1.0
