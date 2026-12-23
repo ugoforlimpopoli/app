@@ -44,6 +44,7 @@ pub struct Config {
     pub oidc_client_id: String,
     pub oidc_client_secret: String,
     pub group: String,
+    pub admin_group: String,
 }
 
 fn env(k: &str) -> String {
@@ -96,6 +97,7 @@ async fn main() {
         oidc_client_id: env("OIDC_CLIENT_ID"),
         oidc_client_secret: env("OIDC_CLIENT_SECRET"),
         group: std::env::var("VOLUNTEER_GROUP").unwrap_or("UGO #Volunteers".into()),
+        admin_group: std::env::var("ADMIN_GROUP").unwrap_or("UGO #Admins".into()),
     };
     let state = AppState {
         db: db.clone(),
@@ -394,19 +396,19 @@ async fn checkin_url(s: &AppState) -> Result<String, sqlx::Error> {
 }
 
 async fn room(State(s): State<AppState>, jar: PrivateCookieJar) -> ApiResult {
-    auth::volunteer(&s, &jar).await?;
+    auth::admin(&s, &jar).await?;
     Ok(Json(json!({ "url": checkin_url(&s).await? })))
 }
 
 async fn rotate_code(State(s): State<AppState>, jar: PrivateCookieJar) -> ApiResult {
-    auth::volunteer(&s, &jar).await?;
+    auth::admin(&s, &jar).await?;
     let code = format!("{:012x}", rand::random::<u64>() >> 16);
     sqlx::query("UPDATE settings SET value = ? WHERE key = 'room_code'").bind(code).execute(&s.db).await?;
     Ok(Json(json!({ "url": checkin_url(&s).await? })))
 }
 
 async fn qr(State(s): State<AppState>, jar: PrivateCookieJar) -> ApiResult<Response> {
-    auth::volunteer(&s, &jar).await?;
+    auth::admin(&s, &jar).await?;
     let url = checkin_url(&s).await?;
     let svg = qrcode::QrCode::new(url.as_bytes())
         .map_err(|_| ApiError(StatusCode::INTERNAL_SERVER_ERROR, "qr"))?
@@ -497,17 +499,38 @@ mod tests {
     async fn setup() -> (AppState, PrivateCookieJar) {
         let db = SqlitePool::connect("sqlite::memory:").await.unwrap();
         sqlx::migrate!().run(&db).await.unwrap();
-        sqlx::query("INSERT INTO settings VALUES ('room_code', 'abc'); INSERT INTO volunteers VALUES ('s1', 'anna', 'Anna')").execute(&db).await.unwrap();
+        sqlx::query("INSERT INTO settings VALUES ('room_code', 'abc'); INSERT INTO volunteers (sub, username, display_name) VALUES ('s1', 'anna', 'Anna')").execute(&db).await.unwrap();
         let key = Key::generate();
         let s = AppState {
             db: db.clone(),
             key: key.clone(),
-            cfg: Arc::new(Config { public_url: "http://x".into(), oidc_issuer: "".into(), oidc_client_id: "".into(), oidc_client_secret: "".into(), group: "".into() }),
+            cfg: Arc::new(Config { public_url: "http://x".into(), oidc_issuer: "".into(), oidc_client_id: "".into(), oidc_client_secret: "".into(), group: "".into(), admin_group: "".into() }),
             changed: broadcast::channel(16).0,
             push: Arc::new(push::Push::new("AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA", db)),
             lock: Arc::new(Mutex::new(())),
         };
         (s, PrivateCookieJar::new(key).add(Cookie::new("session", "s1")))
+    }
+
+    #[tokio::test]
+    async fn admin_guard() {
+        let (s, jar) = setup().await;
+        assert!(matches!(auth::admin(&s, &jar).await, Err(ApiError(StatusCode::FORBIDDEN, "admin"))));
+        assert!(matches!(auth::admin(&s, &jar.clone().remove(Cookie::from("session"))).await, Err(ApiError(StatusCode::UNAUTHORIZED, "login"))));
+        sqlx::query("UPDATE volunteers SET admin = 1").execute(&s.db).await.unwrap();
+        assert_eq!(auth::admin(&s, &jar).await.ok().as_deref(), Some("s1"));
+    }
+
+    #[tokio::test]
+    async fn only_admin_rotates_code() {
+        let (s, jar) = setup().await;
+        on_duty(&s, "s1", E).await; // room open
+        let checkin = || attendee_presence(State(s.clone()), Json(PresenceReq { device: "dev-12345".into(), code: Some("abc".into()), here: true }));
+        assert!(matches!(rotate_code(State(s.clone()), jar.clone()).await, Err(ApiError(StatusCode::FORBIDDEN, "admin"))));
+        assert!(checkin().await.is_ok());
+        sqlx::query("UPDATE volunteers SET admin = 1").execute(&s.db).await.unwrap();
+        assert!(rotate_code(State(s.clone()), jar).await.is_ok());
+        assert!(matches!(checkin().await, Err(ApiError(StatusCode::FORBIDDEN, "bad_code"))));
     }
 
     #[tokio::test]
@@ -538,7 +561,7 @@ mod tests {
     const E: i64 = T + 8 * SLOT;
 
     async fn on_duty(s: &AppState, sub: &str, end: i64) {
-        sqlx::query("INSERT OR IGNORE INTO volunteers VALUES (?1, ?1, ?1)").bind(sub).execute(&s.db).await.unwrap();
+        sqlx::query("INSERT OR IGNORE INTO volunteers (sub, username, display_name) VALUES (?1, ?1, ?1)").bind(sub).execute(&s.db).await.unwrap();
         sqlx::query("INSERT INTO shifts (sub, start, \"end\") VALUES (?, ?, ?)").bind(sub).bind(T).bind(end).execute(&s.db).await.unwrap();
         sqlx::query("INSERT INTO presence VALUES (?, ?, ?)").bind(format!("v:{sub}")).bind(sub).bind(T).execute(&s.db).await.unwrap();
     }

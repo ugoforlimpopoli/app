@@ -144,6 +144,11 @@ button.slot { border-width: 0 0 1px; border-radius: 0; min-height: 0; justify-co
 .quick select { flex: 1.5 1 0; min-width: 0; min-height: 3.25rem; padding: .4rem .6rem; border: 1.5px solid var(--fg); border-radius: 14px; font-weight: 650; font-size: .95rem; }
 .center { text-align: center; }
 .qr { width: 100%; max-width: 260px; background: #fff; display: block; margin: .25rem auto; border-radius: 8px; }
+/* room QR disclosure: a section label you can tap (44px), stroke chevron instead of the filled marker */
+.room summary { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; list-style: none; }
+.room summary::-webkit-details-marker { display: none; }
+.room summary .icon { width: 1.25rem; height: 1.25rem; transform: rotate(90deg); }
+.room[open] summary .icon { transform: rotate(-90deg); }
 
 /* Credit */
 .credit { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .75rem 16px 0; margin-top: auto; border-top: 1px solid var(--line); font-size: .75rem; color: var(--soft); text-align: center; }

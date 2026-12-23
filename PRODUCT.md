@@ -8,7 +8,7 @@ web
 
 ## Users
 - **Attendees (primary):** students, phone in hand, deciding whether to go to the UGO study room now. They check whether it is open, scan the room QR to check in/out, and get push notifications when it opens or closes. No account.
-- **Volunteers (secondary):** members of the UGO volunteer group who run the room. They log in (Authentik OIDC), publish their shifts, check in to open the room and out to close it, and regenerate/print the room QR.
+- **Volunteers (secondary):** members of the UGO volunteer group who run the room. They log in (Authentik OIDC), publish their shifts, check in to open the room and out to close it. Admins (volunteers also in the UGO admin group) print and regenerate the room QR.
 
 ## Product Purpose
 Tell students at a glance whether the volunteer-run study room is open, how full it is and until when, and let volunteers coordinate shifts without a separate tool. Success: students never walk to a closed room, and volunteers keep the calendar current.

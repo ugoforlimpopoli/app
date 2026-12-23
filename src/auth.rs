@@ -26,6 +26,17 @@ pub async fn volunteer(s: &AppState, jar: &PrivateCookieJar) -> Result<String, A
     known.ok_or(ApiError(StatusCode::UNAUTHORIZED, "login"))
 }
 
+/// Requires a logged-in admin (same group-at-last-login shortcut as `volunteer`).
+pub async fn admin(s: &AppState, jar: &PrivateCookieJar) -> Result<String, ApiError> {
+    let sub = session(jar).ok_or(ApiError(StatusCode::UNAUTHORIZED, "login"))?;
+    let admin: Option<bool> = sqlx::query_scalar("SELECT admin FROM volunteers WHERE sub = ?").bind(&sub).fetch_optional(&s.db).await?;
+    match admin {
+        None => Err(ApiError(StatusCode::UNAUTHORIZED, "login")),
+        Some(false) => Err(ApiError(StatusCode::FORBIDDEN, "admin")),
+        Some(true) => Ok(sub),
+    }
+}
+
 fn cookie(name: &'static str, value: String, max_age_days: i64) -> Cookie<'static> {
     Cookie::build((name, value))
         .path("/")
@@ -106,7 +117,8 @@ pub async fn callback(State(s): State<AppState>, jar: PrivateCookieJar, Query(q)
         .await
         .map_err(idp)?;
     let jar = jar.remove(Cookie::from(STATE));
-    let in_group = info["groups"].as_array().is_some_and(|g| g.iter().any(|g| g.as_str() == Some(&s.cfg.group)));
+    let has = |group: &str| info["groups"].as_array().is_some_and(|g| g.iter().any(|g| g.as_str() == Some(group)));
+    let (in_group, in_admin) = (has(&s.cfg.group), has(&s.cfg.admin_group));
     let (Some(sub), Some(username)) = (info["sub"].as_str(), info["preferred_username"].as_str()) else {
         return Err(ApiError(StatusCode::BAD_GATEWAY, "idp"));
     };
@@ -114,10 +126,11 @@ pub async fn callback(State(s): State<AppState>, jar: PrivateCookieJar, Query(q)
         return Ok((jar, Redirect::to("/?error=not_volunteer")).into_response());
     }
     let first = info["given_name"].as_str().or(info["name"].as_str()).and_then(|n| n.split_whitespace().next()).unwrap_or(username);
-    sqlx::query("INSERT INTO volunteers (sub, username, display_name) VALUES (?1, ?2, ?3) ON CONFLICT(sub) DO UPDATE SET username = ?2")
+    sqlx::query("INSERT INTO volunteers (sub, username, display_name, admin) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(sub) DO UPDATE SET username = ?2, admin = ?4")
         .bind(sub)
         .bind(username)
         .bind(first)
+        .bind(in_admin)
         .execute(&s.db)
         .await?;
     Ok((jar.add(cookie(SESSION, sub.into(), 30)), Redirect::to("/volontari")).into_response())
@@ -129,8 +142,8 @@ pub async fn logout(jar: PrivateCookieJar) -> impl IntoResponse {
 
 pub async fn me(State(s): State<AppState>, jar: PrivateCookieJar) -> ApiResult {
     let Some(sub) = session(&jar) else { return Ok(Json(json!(null))) };
-    let row: Option<(String, String)> = sqlx::query_as("SELECT username, display_name FROM volunteers WHERE sub = ?").bind(sub).fetch_optional(&s.db).await?;
-    Ok(Json(row.map_or(json!(null), |(u, n)| json!({ "username": u, "display_name": n }))))
+    let row: Option<(String, String, bool)> = sqlx::query_as("SELECT username, display_name, admin FROM volunteers WHERE sub = ?").bind(sub).fetch_optional(&s.db).await?;
+    Ok(Json(row.map_or(json!(null), |(u, n, a)| json!({ "username": u, "display_name": n, "admin": a }))))
 }
 
 #[derive(Deserialize)]
