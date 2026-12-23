@@ -5,9 +5,35 @@ import { t } from './strings.js'
 export const Credit = () => (
   <footer class="credit">
     <p><img src="/comune-forlimpopoli.webp" alt={t.comuneAlt} width="40" height="40" />{t.comune}</p>
-    <p><a href="https://github.com/ugoforlimpopoli/app">{t.maintained}</a> · {__APP_VERSION__}</p>
+    <p><a href="https://github.com/ugoforlimpopoli/app">{t.maintained}</a> {t.maintainer} · {__APP_VERSION__}</p>
   </footer>
 )
+
+// Beach-club awning: down (stripes + valance, children on the board) while open, rolled to a bar when closed.
+export const Awning = ({ rolled, children }) => rolled ? <div class="awning rolled" aria-hidden="true" /> : (
+  <div class="awning">
+    <div class="stripes">{children}</div>
+    <svg class="valance" aria-hidden="true">
+      <defs><pattern id="valance" width="52" height="20" patternUnits="userSpaceOnUse">
+        <path class="r" d="M0 0H26V6A13 13 0 0 1 0 6Z" /><path class="w" d="M26 0H52V6A13 13 0 0 1 26 6Z" /><path class="e" d="M52 6A13 13 0 0 1 26 6" />
+      </pattern></defs>
+      <rect width="100%" height="20" fill="url(#valance)" />
+    </svg>
+  </div>
+)
+
+// Stroke icons, 24-unit grid, drawn with .icon
+const icon = (d) => <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">{d}</svg>
+export const icons = {
+  home: icon(<><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-5h4v5" /></>),
+  cal: icon(<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>),
+  profile: icon(<><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>),
+  qr: icon(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3M21 14v7h-7" /></>),
+  bell: icon(<><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>),
+  prev: icon(<path d="m15 5-7 7 7 7" />),
+  next: icon(<path d="m9 5 7 7-7 7" />),
+  plus: icon(<path d="M12 5v14M5 12h14" />),
+}
 
 const toHHMM = (ts) => hm(ts)
 
@@ -49,10 +75,10 @@ export function Calendar({ me }) {
       <h1 class="page-h">{from.toLocaleDateString('it-IT', { month: 'long' })}</h1>
       <div class="pad">
         <div class="weeknav">
-          <button class="small" onClick={() => week(-7)} aria-label={t.cal.prev}>‹</button>
+          <button class="small" onClick={() => week(-7)} aria-label={t.cal.prev}>{icons.prev}</button>
           <span class="month" />
           <button class="small" onClick={() => { const d = startOfDay(new Date()); setFrom(d); setSel(d); setEdit(null) }}>{t.cal.today}</button>
-          <button class="small" onClick={() => week(7)} aria-label={t.cal.next}>›</button>
+          <button class="small" onClick={() => week(7)} aria-label={t.cal.next}>{icons.next}</button>
         </div>
         <div class="week">
           {days.map((d) => (
@@ -64,7 +90,7 @@ export function Calendar({ me }) {
         {err && <p class="msg error">{err}</p>}
         <span class="label">{day(sel / 1000)}</span>
         <div>{rows.length ? rows : <p class="hint">{t.cal.none}</p>}</div>
-        {me && !edit && <button onClick={() => setEdit({ day: sel, start: '09:00', end: '13:00' })}>+ {t.cal.add}</button>}
+        {me && !edit && <button onClick={() => setEdit({ day: sel, start: '09:00', end: '13:00' })}>{icons.plus}{t.cal.add}</button>}
         {edit && (
           <div class="stack">
             <label class="field">{t.cal.from} <select value={edit.start} onChange={(e) => setEdit({ ...edit, start: e.target.value })}>{slots.map((s) => <option>{s}</option>)}</select></label>
@@ -120,10 +146,14 @@ export function Volunteer({ me, reloadMe, status, children }) {
   const [bye, setBye] = useState(false)
   const wasHere = useRef(false)
   useEffect(() => { if (here !== undefined) { setBye(wasHere.current && !here); wasHere.current = here } }, [here])
+  // re-render every minute so "tra 2 h 40'" stays true
+  const [, tick] = useState(0)
+  useEffect(() => { if (!end || !here) return; const i = setInterval(() => tick((n) => n + 1), 60000); return () => clearInterval(i) }, [end, here])
 
   const nowTs = Date.now() / 1000
   const untilOptions = slots.map((s) => [s, atTime(new Date(), s)]).filter(([, ts]) => ts > nowTs)
   const quick = end ? [1800, 3600].map((d) => end + d).filter((ts) => untilOptions.some(([, o]) => o === ts)) : []
+  const others = (status?.volunteers || []).filter((n) => n !== (me.display_name || me.username))
   const checkin = async (u) => {
     setBusy(true)
     try {
@@ -145,19 +175,26 @@ export function Volunteer({ me, reloadMe, status, children }) {
       <section class="stack">
         {!status ? null // until the first status arrives, don't offer check-in to someone already in
           : status.volunteer_here ? <>
-              <p class="ok" role="status">{end ? t.vol.hereUntil(hm(end)) : t.vol.here}</p>
-              {end && <>
-                <p class="hint">{t.vol.autoOut(hm(end))}</p>
-                <div class="stack" role="group" aria-labelledby="stay-l">
-                  <span class="label" id="stay-l">{t.vol.stayUntil}</span>
-                  {quick.length > 0 && <div class="row">{quick.map((ts) => <button disabled={busy} onClick={() => checkin(ts)}>{hm(ts)}</button>)}</div>}
-                  <div class="row">
-                    <select aria-labelledby="stay-l" value={until} onChange={(e) => setUntil(e.target.value)}>{untilOptions.map(([s]) => <option>{s}</option>)}</select>
-                    <button disabled={busy} onClick={() => checkin(atTime(new Date(), until))}>{t.vol.update}</button>
-                  </div>
+              {end ? <div class="until" role="status">
+                  <span class="hint">{t.vol.hereUntil}</span>
+                  <div class="row"><span class="num">{hm(end)}</span><span class="left">{t.vol.left(Math.max(0, Math.ceil((end - nowTs) / 60)))}</span></div>
+                  <p class="hint">{t.vol.autoOut(hm(end))}</p>
                 </div>
-              </>}
-              <button class="primary apart" disabled={busy} onClick={checkout}>{status.volunteers.length <= 1 ? t.vol.closeRoom : t.vol.leave}</button>
+                : <p class="ok" role="status">{t.vol.here}</p>}
+              {end && <div class="stack stay" role="group" aria-labelledby="stay-l">
+                <span class="label" id="stay-l">{t.vol.stayUntil}</span>
+                <div class="quick">
+                  {quick.map((ts) => <button class="primary" disabled={busy} onClick={() => checkin(ts)}>{hm(ts)}</button>)}
+                  {/* picking a time is the commit: no separate "update" tap */}
+                  <select aria-label={t.vol.otherTime} value="" disabled={busy} onChange={(e) => checkin(atTime(new Date(), e.target.value))}>
+                    <option value="" disabled>{t.vol.otherTime}</option>{untilOptions.map(([s]) => <option>{s}</option>)}
+                  </select>
+                </div>
+              </div>}
+              <div class="stack apart">
+                <button disabled={busy} onClick={checkout}>{status.volunteers.length <= 1 ? t.vol.closeRoom : t.vol.leave}</button>
+                {others.length > 0 && <p class="hint center">{t.vol.staysOpen(others.join(', '))}</p>}
+              </div>
             </>
           : askUntil ? <>
               <label class="field">{t.vol.untilQ} <select value={until} onChange={(e) => setUntil(e.target.value)}>{untilOptions.map(([s]) => <option>{s}</option>)}</select></label>
