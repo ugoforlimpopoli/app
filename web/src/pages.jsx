@@ -136,7 +136,7 @@ export function Volunteer({ me, reloadMe, status, children }) {
   useEffect(() => {
     if (!me) return
     setName(me.display_name)
-    api('/api/room').then(setRoom).catch(() => {})
+    if (me.admin) api('/api/room').then(setRoom).catch(() => {})
   }, [me])
   const end = status?.volunteer_until
   useEffect(() => { if (end) setUntil(hm(end)) }, [end])
@@ -212,12 +212,14 @@ export function Volunteer({ me, reloadMe, status, children }) {
         <button onClick={saveName}>{t.vol.saveName}</button>
       </section>
       {room && (
-        <section class="stack">
-          <span class="label">{t.vol.room}</span>
-          <img class="qr" src={`/api/room/qr.svg?u=${encodeURIComponent(room.url)}`} alt={room.url} />
-          <button onClick={() => downloadQrPng().catch(() => setMsg(t.error))}>{t.vol.download}</button>
-          <button class="danger" onClick={rotate}>{t.vol.rotate}</button>
-        </section>
+        <details class="room">
+          <summary class="label">{t.vol.room}{icons.next}</summary>
+          <section class="stack">
+            <img class="qr" loading="lazy" src={`/api/room/qr.svg?u=${encodeURIComponent(room.url)}`} alt={room.url} />
+            <button onClick={() => downloadQrPng().catch(() => setMsg(t.error))}>{t.vol.download}</button>
+            <button class="danger" onClick={rotate}>{t.vol.rotate}</button>
+          </section>
+        </details>
       )}
       {children}
       <button onClick={logout}>{t.vol.logout} ({me.username})</button>

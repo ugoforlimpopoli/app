@@ -47,11 +47,23 @@ Attendees SHALL check in and out with a device ID and a valid room code, only wh
 - **THEN** the request is rejected with `closed`
 
 ### Requirement: Room code
-The room code SHALL be fixed until any volunteer regenerates it. The app SHALL produce a downloadable, print-ready QR image (PNG/SVG) of the check-in URL `/checkin?k=<code>`.
+The room code SHALL be generated once, when the app first starts, and SHALL stay fixed until an admin regenerates it. Only admins SHALL be able to read the check-in URL `/checkin?k=<code>`, download its print-ready QR image (PNG/SVG), or regenerate the code. The same requests from a volunteer who is not an admin SHALL be rejected with `admin` and change nothing. Requests with no sign-in SHALL be rejected with `login`.
 
 #### Scenario: Code regenerated
-- **WHEN** a volunteer regenerates the room code
+- **WHEN** an admin regenerates the room code
 - **THEN** check-ins with the old code are rejected with `bad_code`
+
+#### Scenario: Volunteer tries to regenerate
+- **WHEN** a signed-in volunteer who is not an admin asks to regenerate the room code
+- **THEN** the request is rejected with `admin` and check-ins with the current code still succeed
+
+#### Scenario: Volunteer asks for the QR
+- **WHEN** a signed-in volunteer who is not an admin requests the check-in URL or the QR image
+- **THEN** the request is rejected with `admin` and no code is revealed
+
+#### Scenario: Code survives restarts
+- **WHEN** the app restarts
+- **THEN** the room code is unchanged
 
 ### Requirement: Public status line
 The public status SHALL read "Open since 14:10 · 12 present · volunteers: Anna, Luca · until 19:00" when open, and "Closed · next shift …" when closed.

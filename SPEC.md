@@ -15,6 +15,7 @@ PWA for a volunteer-run study room. Italian UI (strings in one file). Timezone E
   - Identity key: Authentik `sub`; the app username = `preferred_username`.
   - Display name: editable in the app, defaulting to the Authentik first name. This is the only name shown publicly.
   - A volunteer record is created on first login. No separate list.
+- Admins: volunteers who are also in the Authentik group `UGO #Admins` (`ADMIN_GROUP`). Only they view, download and regenerate the room QR. Membership is read at login, like the volunteer group.
 
 ## Calendar
 - Free-form shifts in 15-minute steps. Overlaps allowed. No recurrence.
