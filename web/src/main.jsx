@@ -2,7 +2,7 @@ import { render } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { api, deviceId, store, hm, day, startOfDay, addDays } from './api.js'
 import { t } from './strings.js'
-import { Calendar, Volunteer, Credit } from './pages.jsx'
+import { Calendar, Volunteer, Credit, Awning, icons } from './pages.jsx'
 import { Scanner } from './scanner.jsx'
 import './style.css'
 
@@ -51,11 +51,14 @@ function Browser() {
 function BrowserCalendar() {
   const [me] = useMe()
   return (
-    <main>
-      <a class="back" href="/">‹ {t.landing}</a>
-      <Calendar me={me} />
-      <Credit />
-    </main>
+    <>
+      <Awning />
+      <main>
+        <a class="back" href="/">{icons.prev}{t.landing}</a>
+        <Calendar me={me} />
+        <Credit />
+      </main>
+    </>
   )
 }
 
@@ -83,14 +86,14 @@ function App() {
     return () => removeEventListener('popstate', f)
   }, [])
   const go = (p) => (e) => { e.preventDefault(); history.pushState(null, '', p); setPath(p) }
-  const tabs = [['/', t.nav.home], ['/calendario', t.nav.cal], ['/profilo', t.nav.profile]]
+  const tabs = [['/', t.nav.home, icons.home], ['/calendario', t.nav.cal, icons.cal], ['/profilo', t.nav.profile, icons.profile]]
   return (
     <>
-      {path === '/calendario' ? <main><Calendar me={me} /></main>
-        : path === '/profilo' ? <main><Profile me={me} reloadMe={reloadMe} status={status} /></main>
+      {path === '/calendario' ? <><Awning /><main><Calendar me={me} /></main></>
+        : path === '/profilo' ? <><Awning /><main><Profile me={me} reloadMe={reloadMe} status={status} /></main></>
         : <Home status={status} />}
       <nav class="tabs">
-        {tabs.map(([p, label]) => <a href={p} aria-current={path === p ? 'page' : undefined} onClick={go(p)}>{label}</a>)}
+        {tabs.map(([p, label, ic]) => <a href={p} aria-current={path === p ? 'page' : undefined} onClick={go(p)}>{ic}{label}</a>)}
       </nav>
     </>
   )
@@ -116,24 +119,28 @@ const relDay = (ts) => {
   return +d === +now ? t.today : +d === +addDays(now, 1) ? t.tomorrow : day(ts)
 }
 
+// The awning is down while a volunteer is in and rolled up otherwise (also while loading: never claim "open" early).
 function Status({ s }) {
   const date = new Date().toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })
+  const board = (
+    <div class="board">
+      {!s ? <div class="big text" aria-hidden="true">…</div>
+        : s.open ? <>
+            <div class="state open">{t.open}</div>
+            <div class="big"><small>{s.until ? t.closesAt : t.openSince}</small>{hm(s.until || s.since)}</div>
+            <div class="meta"><span><b>{s.present}</b> {t.present}</span>{s.volunteers.length > 0 && <span>{t.volunteers}: <b>{s.volunteers.join(', ')}</b></span>}</div>
+          </>
+        : <>
+            <div class="state closed">{t.closed}</div>
+            {s.next ? <div class="big"><small>{t.opensAt(relDay(s.next.start))}</small>{hm(s.next.start)}</div>
+              : <div class="big text">{t.noNext}</div>}
+          </>}
+    </div>
+  )
   return (
-    <header class="board" aria-live="polite">
-      <div class="board-in">
-        <div class="bar"><span class="brand"><img src="/android-chrome-192x192.png" alt="UGO" width="32" height="32" />{t.place}</span><span>{date}</span></div>
-        {!s ? <div class="stamp" aria-hidden="true">…</div>
-          : s.open ? <>
-              <div class="stamp open">{t.open}</div>
-              <div class="big"><small>{s.until ? t.closesAt : t.openSince}</small>{hm(s.until || s.since)}</div>
-              <div class="meta"><span><b>{s.present}</b> {t.present}</span>{s.volunteers.length > 0 && <span>{t.volunteers}: <b>{s.volunteers.join(', ')}</b></span>}</div>
-            </>
-          : <>
-              <div class="stamp closed">{t.closed}</div>
-              {s.next ? <div class="big"><small>{t.opensAt(relDay(s.next.start))}</small>{hm(s.next.start)}</div>
-                : <div class="big text">{t.noNext}</div>}
-            </>}
-      </div>
+    <header aria-live="polite">
+      <div class="topbar"><h1 class="brand"><img src="/android-chrome-192x192.png" alt="UGO" width="36" height="36" />{t.place}</h1><span class="date">{date}</span></div>
+      {s?.open ? <Awning>{board}</Awning> : <><Awning rolled /><div class="board-wrap">{board}</div></>}
     </header>
   )
 }
@@ -155,12 +162,21 @@ function Today({ open }) {
   const ticks = []
   for (let x = lo + (lo % 2); x <= hi; x += 2) ticks.push(x)
   const short = (ts) => hm(ts).replace(/^0/, '').replace(':00', '') // 09:00 → 9, 14:30 stays
+  // overlapping shifts go on separate rows: each takes the first row whose last shift has ended
+  const ends = []
+  const placed = [...shifts].sort((a, b) => a.start - b.start).map((s) => {
+    let row = ends.findIndex((e) => e <= s.start)
+    if (row < 0) row = ends.push(0) - 1
+    ends[row] = s.end
+    return { ...s, row }
+  })
+  const rowH = ends.length > 1 ? 1.25 : 2.5 // rem
   return (
     <section class="stack" aria-label={t.todayShifts}>
       <span class="label">{t.todayShifts}</span>
       {shifts.length === 0 ? <p class="hint">{t.noShiftsToday}</p> : <>
-        <ul class="strip">
-          {shifts.map((s) => <li style={{ left: pos(h(s.start)), width: `calc(${pos(h(s.end))} - ${pos(h(s.start))})` }}><span class="sr">{hm(s.start)}–{hm(s.end)}</span><span aria-hidden="true">{short(s.start)}–{short(s.end)}</span></li>)}
+        <ul class="strip" style={{ height: `${.25 + ends.length * (rowH + .25)}rem` }}>
+          {placed.map((s) => <li class={s.end <= Date.now() / 1000 ? 'past' : undefined} style={{ left: pos(h(s.start)), width: `calc(${pos(h(s.end))} - ${pos(h(s.start))})`, top: `${.25 + s.row * (rowH + .25)}rem`, height: `${rowH}rem` }}><span class="sr">{hm(s.start)}–{hm(s.end)} {s.name}</span><span aria-hidden="true">{short(s.start)}–{short(s.end)} {s.name}</span></li>)}
           {nowH >= lo && nowH <= hi && <span class="now" style={{ left: pos(nowH) }} aria-label={t.now} />}
         </ul>
         <div class="scale" aria-hidden="true">{ticks.map((x) => <span style={{ left: pos(x) }}>{x}</span>)}</div>
@@ -187,14 +203,19 @@ function Attend({ s }) {
     history.replaceState(null, '', location.pathname)
   }, [])
   if (s.volunteer_here) return null
+  // SPA hop to Profilo's notification switches (App listens to popstate)
+  const toNotif = (e) => { e.preventDefault(); history.pushState(null, '', '/profilo#notifiche'); dispatchEvent(new PopStateEvent('popstate')) }
   return (
     <section class="stack">
       {s.me_here ? <button onClick={() => send(false)}>{t.leave}</button>
+        : !s.open ? <>
+            <p class="hint">{t.closedNoCheckin}</p>
+            {standalone && <a class="button" href="/profilo#notifiche" onClick={toNotif}>{icons.bell}{t.notifyMe}</a>}
+          </>
         : <>
-            {code && <button class="primary" disabled={!s.open} onClick={() => send(true)}>{t.arrive}</button>}
-            {standalone ? <button class={code ? '' : 'primary'} disabled={!s.open} onClick={() => setScanning(true)}>{t.scan.button}</button>
+            {code && <button class="primary" onClick={() => send(true)}>{t.arrive}</button>}
+            {standalone ? <button class={code ? '' : 'primary'} onClick={() => setScanning(true)}>{icons.qr}{t.scan.button}</button>
               : !code && <p class="hint">{t.scanQr}</p>}
-            {!s.open && <p class="hint">{t.closedNoCheckin}</p>}
           </>}
       {msg && <p class={msg === t.checkinOk ? 'ok' : 'msg error'}>{msg}</p>}
       {scanning && <Scanner onClose={() => setScanning(false)} onCode={(k) => { setScanning(false); store.set('code', k); send(true, k) }} />}
@@ -205,12 +226,14 @@ function Attend({ s }) {
 function Landing() {
   return (
     <>
-      <header class="lhead">
-        <div class="board-in">
-          <img src="/android-chrome-192x192.png" alt="UGO – Unione Giovani Organizzati" />
-          <h1>{t.landing}</h1>
-          <p>{t.pitch}</p>
-        </div>
+      <header class="landing">
+        <Awning>
+          <div class="board">
+            <img src="/android-chrome-192x192.png" alt="UGO – Unione Giovani Organizzati" />
+            <h1>{t.landing}</h1>
+            <p>{t.pitch}</p>
+          </div>
+        </Awning>
       </header>
       <main>
         <div class="pad">
@@ -274,16 +297,20 @@ function Notifications({ me }) {
   const [sub, setSub] = useState(null)
   const [prefs, setPrefs] = useState(() => JSON.parse(store.get('prefs') || '{"opened":true,"closed":true,"reminder":true}'))
   const [msg, setMsg] = useState(null)
+  // "Avvisami quando apre" on Stato lands here
+  useEffect(() => { if (location.hash === '#notifiche') document.getElementById('notifiche')?.scrollIntoView({ block: 'start' }) }, [])
   useEffect(() => {
     if (supported) navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then((s) => {
       setSub(s)
       // ties a device subscribed as a guest to the volunteer, so shift-end prompts reach it
       if (s && me) api('/api/push', { method: 'POST', body: { ...s.toJSON(), ...prefs } }).catch(() => {})
+      // arriving from "Avvisami quando apre": focus the one control that does it, once the button state is known
+      if (location.hash === '#notifiche') setTimeout(() => (document.querySelector('#notifiche button.primary') || document.querySelector('#notifiche .switch'))?.focus())
     })
   }, [])
   const head = <span class="label">{t.notif.title}</span>
-  if (isIOS && !standalone) return <section class="stack">{head}<p class="hint">{t.notif.iosInstallFirst}</p></section>
-  if (!supported) return <section class="stack">{head}<p class="hint">{t.notif.unsupported}</p></section>
+  if (isIOS && !standalone) return <section class="stack" id="notifiche">{head}<p class="hint">{t.notif.iosInstallFirst}</p></section>
+  if (!supported) return <section class="stack" id="notifiche">{head}<p class="hint">{t.notif.unsupported}</p></section>
 
   const save = async (s, p = prefs) => {
     await api('/api/push', { method: 'POST', body: { ...s.toJSON(), ...p } })
@@ -296,6 +323,7 @@ function Notifications({ me }) {
       const reg = await navigator.serviceWorker.ready
       const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToBytes(key) })
       await save(s)
+      if (location.hash) history.replaceState(null, '', location.pathname) // done what "Avvisami" came for: drop the ring
       setSub(s); setMsg(t.notif.on)
     } catch { setMsg(t.error) }
   }
@@ -309,13 +337,15 @@ function Notifications({ me }) {
     if (sub) save(sub, p).catch(() => setMsg(t.error))
   }
   const kinds = me ? ['opened', 'closed', 'reminder'] : ['opened', 'closed']
+  // arrived from "Avvisami quando apre": ring the control that turns it on
+  const call = (on) => (location.hash === '#notifiche' && on ? ' call' : '')
   return (
-    <section class="stack">
+    <section class="stack" id="notifiche">
       {head}
       <div class="list">
-        {kinds.map((k) => <label><span>{t.notif[k]}</span><input class="switch" type="checkbox" role="switch" checked={prefs[k]} onChange={toggle(k)} /></label>)}
+        {kinds.map((k) => <label><span>{t.notif[k]}</span><input class={'switch' + call(sub && k === 'opened')} type="checkbox" role="switch" checked={prefs[k]} onChange={toggle(k)} /></label>)}
       </div>
-      {sub ? <button onClick={disable}>{t.notif.disable}</button> : <button class="primary" onClick={enable}>{t.notif.enable}</button>}
+      {sub ? <button onClick={disable}>{t.notif.disable}</button> : <button class={'primary' + call(true)} onClick={enable}>{t.notif.enable}</button>}
       {msg && <p class="msg">{msg}</p>}
     </section>
   )

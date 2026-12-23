@@ -22,6 +22,13 @@ For a signed-in volunteer, Profilo SHALL show, in order: their name with a "Volo
 - **WHEN** a signed-in volunteer not in the room taps the check-in control on Profilo
 - **THEN** the check-in flow runs exactly as on the former Volontari page
 
+### Requirement: Checked-in volunteer's end time
+While a volunteer is checked in with an end time, Profilo SHALL show that time in large numerals with the time left until it, refreshed at least once a minute, and SHALL keep the check-out button a full section apart from the stay-longer controls.
+
+#### Scenario: Time left on the shift
+- **WHEN** a volunteer checked in until 19:00 opens Profilo at 16:20
+- **THEN** Profilo shows 19:00 in large numerals and "tra 2 h 40'"
+
 ### Requirement: Appearance setting
 Profilo SHALL offer an "Aspetto" choice of Sistema, Chiaro or Scuro to every user. Sistema follows the device setting; Chiaro and Scuro override it. The choice SHALL persist on the device and apply before the first paint on the next launch. Dark mode SHALL use neutral greys, not brand-tinted ones.
 
