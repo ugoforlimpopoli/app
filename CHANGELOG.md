@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+### Added
+
+- Five minutes before a checked-in volunteer's shift ends, their devices get a push asking whether they are leaving; tapping it opens Profilo.
+- Profilo shows a checked-in volunteer their end time and the time left, with one tap to stay longer, "Altro orario" for any other time, and who keeps the room open when they leave.
+- "Avvisami quando apre" on Stato while the room is closed (installed app): it opens the notification settings in Profilo.
+
+### Changed
+
+- New look across the app, the beach club: a striped awning over the status board while the room is open, rolled up when it is closed; Bricolage Grotesque for times and titles; warmer surfaces; icons in the tabs and buttons.
+- Today's shifts strip puts overlapping shifts on their own rows and mutes the ones already over.
+- "chiude alle" counts a shift starting within 15 minutes, matching when the room really closes.
+
+### Fixed
+
+- A volunteer who forgets to check out is checked out when their shift ends, and the room closes if nobody else is in, instead of showing "Aperta" until midnight. On the first run after the update, anyone already past their shift end is checked out.
+
 ## [0.5.0] - 2026-12-21
 
 ### Added
@@ -76,7 +94,8 @@ All notable changes to this project are documented here. The format follows
 - Installable PWA with install instructions for iOS and Android.
 - Container image published to `ghcr.io/ugoforlimpopoli/app`.
 
-[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/ugoforlimpopoli/app/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/ugoforlimpopoli/app/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ugoforlimpopoli/app/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ugoforlimpopoli/app/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ugoforlimpopoli/app/compare/v0.2.0...v0.3.0
